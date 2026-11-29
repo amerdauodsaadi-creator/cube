@@ -117,7 +117,7 @@
                     </button>
                     <button onclick="switchTab('pll')" id="nav-pll" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
                         <i data-lucide="grid" class="w-4 h-4"></i>
-                        <span>PLL (21)</span>
+                        <span>PLL (10)</span>
                     </button>
                     <button onclick="switchTab('oll')" id="nav-oll" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
                         <i data-lucide="layers" class="w-4 h-4"></i>
@@ -280,25 +280,26 @@
             </div>
         </section>
 
+        <!-- PLL POSTER GALLERY SECTION -->
         <section id="section-pll" class="hidden space-y-6">
             <!-- Search & Info Header -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-slate-800/60 p-4 sm:p-6 rounded-2xl border border-slate-700/60">
                 <div>
                     <h2 class="text-2xl font-extrabold text-slate-100 flex items-center space-x-2">
-                        <span>Permutation of the Last Layer</span>
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">21 Cases</span>
+                        <span>PLL Poster Gallery</span>
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-semibold">10 Posters</span>
                     </h2>
-                    <p class="text-xs text-slate-400 mt-1">Click any algorithm to quickly copy it to your clipboard.</p>
+                    <p class="text-xs text-slate-400 mt-1">Click any poster to open it full-size in the center of the screen.</p>
                 </div>
                 <div class="relative min-w-[240px]">
                     <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="pllSearch" oninput="filterPll()" placeholder="Search Perms (e.g., Aa, Y, T, Nb)..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors">
+                    <input type="text" id="pllSearch" oninput="filterPll()" placeholder="Search Perms (e.g., E, F, Ga, Jb, Na)..." class="w-full bg-slate-900/90 border border-slate-700 rounded-xl pl-9 pr-4 py-2 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition-colors">
                 </div>
             </div>
 
-            <!-- PLL Cards Grid -->
-            <div id="pllGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <!-- Dynamically generated PLL cards -->
+            <!-- PLL Gallery Grid -->
+            <div id="pllGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+                <!-- Dynamically generated PLL poster cards -->
             </div>
         </section>
 
@@ -377,6 +378,19 @@
         </section>
 
     </main>
+
+    <!-- POSTER LIGHTBOX MODAL -->
+    <div id="posterModal" onclick="closePosterModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4 sm:p-8 transition-opacity duration-200 cursor-pointer">
+        <div onclick="event.stopPropagation()" class="relative max-w-md w-full flex flex-col items-center cursor-default">
+            <img id="modalPosterImg" src="" alt="PLL Poster" class="w-full max-h-[82vh] object-contain rounded-2xl shadow-2xl border border-slate-700/70 bg-[#04142c]">
+            <div class="mt-3 flex items-center space-x-3">
+                <span id="modalPosterTitle" class="text-sm font-bold text-slate-100 bg-slate-900/90 px-4 py-1.5 rounded-full border border-slate-700"></span>
+                <button id="modalCopyBtn" class="text-xs font-mono font-bold text-indigo-300 hover:text-white bg-indigo-600/30 hover:bg-indigo-600 px-3.5 py-1.5 rounded-full border border-indigo-500/40 transition-colors">
+                    Copy Alg
+                </button>
+            </div>
+        </div>
+    </div>
 
     <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-16 opacity-0 transition-all duration-300 bg-slate-800 text-slate-100 border border-slate-700 px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 pointer-events-none">
         <div id="toastIcon" class="text-indigo-400">
@@ -567,6 +581,10 @@
         }
 
         function handleKeyDown(e) {
+            if (e.key === 'Escape') {
+                closePosterModal();
+                return;
+            }
             if (currentTab !== 'timer') return;
             const isSpace = e.code === 'Space' || e.key === ' ';
             if (isSpace) {
@@ -844,155 +862,146 @@
             Y: '#eab308'
         };
 
+        // --- PLL POSTER GALLERY DATA (Alphabetically Sorted) ---
         const pllData = [
-            { 
-                name: "Aa Perm", 
-                alg: "x R' D2 R U2 R' D2 R U2 x'", 
-                alt: "y x' R2 D2 R' U' R D2 R' U R' x", 
-                arrows: [{from:[0,0], to:[2,0]}, {from:[2,0], to:[0,0]}, {from:[0,2], to:[0,0]}],
-                sides: { top: [C.R, C.B, C.B], right: [C.O, C.O, C.R], bottom: [C.O, C.G, C.G], left: [C.B, C.R, C.R] }
-            },
-            { 
-                name: "Ab Perm", 
-                alg: "x R U2 R' D2 R U2 R' D2 x'", 
-                alt: "y x' R U' R' D2 R U R' D2 R2 x", 
-                arrows: [{from:[0,0], to:[0,2]}, {from:[0,2], to:[2,0]}],
-                sides: { top: [C.B, C.B, C.R], right: [C.B, C.O, C.O], left: [C.R, C.R, C.B], bottom: [C.O, C.G, C.G] }
-            },
-            { 
-                name: "F Perm", 
-                alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R", 
-                alt: "y1 M' U' F' R U R' U' R' F R2 U' R' U' R U R'", 
-                arrows: [{from:[0,1], to:[2,1]}, {from:[0,0], to:[1,0]}],
-                sides: { top: [C.B, C.B, C.B], right: [C.R, C.O, C.R], bottom: [C.G, C.G, C.G], left: [C.O, C.R, C.O] }
-            },
-            { 
-                name: "Ga Perm", 
-                alg: "R2 U R' U R' U' R U' R2 D U' R' U R D'", 
-                alt: "R2 u R' U R' U' R u' R2 y' R' U R", 
-                arrows: [{from:[0,1], to:[2,1]}, {from:[0,0], to:[2,2]}],
-                sides: { top: [C.B, C.O, C.R], right: [C.O, C.R, C.B], bottom: [C.G, C.B, C.G], left: [C.R, C.G, C.O] }
-            },
-            { 
-                name: "Gb Perm", 
-                alg: "F' U' F R2 u R' U R U' R u' R2", 
-                alt: "R' U' R y R2 u R' U R U' R u' R2", 
-                arrows: [{from:[0,1], to:[1,0]}, {from:[2,0], to:[2,2]}],
-                sides: { top: [C.B, C.G, C.R], right: [C.B, C.O, C.O], bottom: [C.G, C.B, C.B], left: [C.O, C.R, C.R] }
-            },
-            { 
-                name: "Gc Perm", 
-                alg: "R2 U' R U' R U R' U R2 D' U R U' R' D", 
-                alt: "R2 u' R U' R U R' u R2 y R U' R'", 
-                arrows: [{from:[0,1], to:[2,1]}, {from:[0,2], to:[2,0]}],
-                sides: { top: [C.B, C.O, C.B], right: [C.O, C.G, C.R], bottom: [C.G, C.R, C.G], left: [C.R, C.B, C.O] }
-            },
-            { 
-                name: "Gd Perm", 
-                alg: "R U R' U' D R2 U' R U' R' U R' U R2 D'", 
-                alt: "R' U' R U D' R2 U R' U R U' R U' R2 D", 
-                arrows: [{from:[1,0], to:[2,1]}, {from:[0,0], to:[0,2]}],
-                sides: { top: [C.O, C.R, C.B], right: [C.B, C.O, C.O], bottom: [C.R, C.G, C.G], left: [C.G, C.B, C.R] }
-            },
-            { 
-                name: "Ja Perm", 
-                alg: "x R2 F R F' R U2 r' U r U2 x'", 
-                alt: "y2 L' U' L F L' U' L U L F' L2 U L", 
-                arrows: [{from:[0,0], to:[0,2]}, {from:[0,1], to:[0,2]}],
-                sides: { top: [C.O, C.B, C.B], right: [C.B, C.O, C.O], bottom: [C.R, C.G, C.G], left: [C.G, C.R, C.R] }
-            },
-            { 
-                name: "Jb Perm", 
-                alg: "R U R' F' R U R' U' R' F R2 U' R'", 
-                alt: "y2 L U2 L' U2 L F' L' U' L U L F L2", 
-                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
-                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },
-            { 
-                name: "Ra Perm", 
-                alg: "R U R' F' R U2 R' U2 R' F R U R U2 R'", 
-                alt: "y2 L U2 L' U2 L F' L' U' L U L F L2", 
-                arrows: [{from:[0,1], to:[2,1]}, {from:[0,2], to:[2,2]}],
-                sides: { top: [C.B, C.R, C.O], right: [C.O, C.O, C.B], bottom: [C.G, C.B, C.R], left: [C.R, C.G, C.G] }
-            },
-            { 
-                name: "Rb Perm", 
-                alg: "R' U2 R U2 R' F R U R' U' R' F' R2", 
-                alt: "y' R' U2 R' D' R U' R' D R U R U' R' U' R", 
-                arrows: [{from:[0,1], to:[2,1]}, {from:[0,0], to:[2,0]}],
-                sides: { top: [C.R, C.O, C.B], right: [C.B, C.B, C.O], bottom: [C.G, C.R, C.R], left: [C.O, C.G, C.G] }
-            },
-            { 
-                name: "T Perm", 
-                alg: "R U R' U' R' F R2 U' R' U' R U R' F'", 
-                alt: "R U R' U' R' F R2 U' R' U' R U R' F'", 
-                arrows: [{from:[0,1], to:[2,1]}, {from:[2,0], to:[2,2]}],
-                sides: { top: [C.B, C.R, C.B], right: [C.O, C.O, C.R], bottom: [C.G, C.O, C.G], left: [C.R, C.G, C.O] }
-            },
-            { 
-                name: "E Perm", 
-                alg: "x' R U' R' D R U R' D' R U R' D R U' R' D' x", 
-                alt: "y x' R U' R' D R U R' D' R U R' D R U' R' D'", 
+            {
+                name: "E perm",
+                image: "E perm.jpg",
+                alg: "x' R U' R' D R U R' D' R U R' D R U' R' D'",
                 arrows: [{from:[0,0], to:[2,0]}, {from:[0,2], to:[2,2]}],
                 sides: { top: [C.O, C.B, C.R], right: [C.B, C.O, C.G], bottom: [C.R, C.G, C.O], left: [C.G, C.R, C.B] }
             },
-            { 
-                name: "Na Perm", 
-                alg: "R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", 
-                alt: "z U R' D R2 U' R D' U R' D R2 U' R D' z'", 
-                arrows: [{from:[0,0], to:[2,2]}, {from:[0,1], to:[2,1]}],
-                sides: { top: [C.O, C.R, C.B], right: [C.B, C.G, C.O], bottom: [C.R, C.O, C.G], left: [C.G, C.B, C.R] }
+            {
+                name: "F perm",
+                image: "F perm.png",
+                alg: "R' U' F' R U R' U' R' F R2 U' R' U' R U R' U R",
+                arrows: [{from:[0,1], to:[2,1]}, {from:[0,0], to:[1,0]}],
+                sides: { top: [C.B, C.B, C.B], right: [C.R, C.O, C.R], bottom: [C.G, C.G, C.G], left: [C.O, C.R, C.O] }
             },
-            { 
-                name: "Nb Perm", 
-                alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R", 
-                alt: "R' U R' F R F' R U' R' F' U F R U R' U' R", 
-                arrows: [{from:[2,0], to:[0,2]}, {from:[0,1], to:[2,1]}],
-                sides: { top: [C.B, C.R, C.O], right: [C.O, C.G, C.B], bottom: [C.G, C.O, C.R], left: [C.R, C.B, C.G] }
+            {
+                name: "Ga perm",
+                image: "Ga perm.png",
+                alg: "R2 U R' U R' U' R U' R2 U' D R' U R D'",
+                arrows: [{from:[0,1], to:[2,1]}, {from:[0,0], to:[2,2]}],
+                sides: { top: [C.B, C.O, C.R], right: [C.O, C.R, C.B], bottom: [C.G, C.B, C.G], left: [C.R, C.G, C.O] }
             },
-            { 
-                name: "V Perm", 
-                alg: "R' U R' U' y R' F' R2 U' R' U R' F R F", 
-                alt: "R' U R' U' z' x' R2 U' R' U R' F R F", 
-                arrows: [{from:[0,0], to:[2,2]}, {from:[0,1], to:[1,2]}],
-                sides: { top: [C.O, C.R, C.B], right: [C.G, C.O, C.O], bottom: [C.R, C.B, C.G], left: [C.B, C.G, C.R] }
+            {
+                name: "Gb perm",
+                image: "Gb perm.png",
+                alg: "R' U' R U D' R2 U R' U R U' R U' R2 D",
+                arrows: [{from:[0,1], to:[1,0]}, {from:[2,0], to:[2,2]}],
+                sides: { top: [C.B, C.G, C.R], right: [C.B, C.O, C.O], bottom: [C.G, C.B, C.B], left: [C.O, C.R, C.R] }
             },
-            { 
-                name: "Y Perm", 
-                alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", 
-                alt: "F R U' R' U' R U R' F' R U R' U' R' F R F'", 
-                arrows: [{from:[0,0], to:[2,2]}, {from:[1,0], to:[2,1]}],
-                sides: { top: [C.O, C.O, C.R], right: [C.B, C.R, C.O], bottom: [C.R, C.G, C.B], left: [C.G, C.B, C.G] }
+            {
+                name: "Gc perm",
+                image: "Gc perm.png",
+                alg: "R2 U' R U' R U R' U R2 U D' R U' R' D",
+                arrows: [{from:[0,1], to:[2,1]}, {from:[0,2], to:[2,0]}],
+                sides: { top: [C.B, C.O, C.B], right: [C.O, C.G, C.R], bottom: [C.G, C.R, C.G], left: [C.R, C.B, C.O] }
             },
-            { 
-                name: "H Perm", 
-                alg: "M2 U M2 U2 M2 U M2", 
-                alt: "M2 U' M2 U2 M2 U' M2", 
+            {
+                name: "Gd perm",
+                image: "Gd perm.png",
+                alg: "R U R' U' D R2 U' R U' R' U R' U R2 D'",
+                arrows: [{from:[1,0], to:[2,1]}, {from:[0,0], to:[0,2]}],
+                sides: { top: [C.O, C.R, C.B], right: [C.B, C.O, C.O], bottom: [C.R, C.G, C.G], left: [C.G, C.B, C.R] }
+            },
+            {
+                name: "H perm",
+                image: "H perm.png",
+                alg: "M2 U M2 U2 M2 U M2",
                 arrows: [{from:[0,1], to:[2,1]}, {from:[1,0], to:[1,2]}],
                 sides: { top: [C.B, C.G, C.B], right: [C.O, C.R, C.O], bottom: [C.G, C.B, C.G], left: [C.R, C.O, C.R] }
             },
-            { 
-                name: "Ua Perm", 
-                alg: "M2 U M U2 M' U M2", 
-                alt: "R U' R U R U R U' R' U' R2", 
-                arrows: [{from:[0,1], to:[2,1]}, {from:[2,1], to:[1,0]}],
-                sides: { top: [C.B, C.G, C.B], right: [C.O, C.O, C.O], bottom: [C.G, C.R, C.G], left: [C.R, C.B, C.R] }
+            {
+                name: "Ja perm",
+                image: "Ja perm.png",
+                alg: "L' U' L U' L' U2 L U' R U' L' U R' U' L U",
+                arrows: [{from:[0,0], to:[0,2]}, {from:[0,1], to:[0,2]}],
+                sides: { top: [C.O, C.B, C.B], right: [C.B, C.O, C.O], bottom: [C.R, C.G, C.G], left: [C.G, C.R, C.R] }
             },
-            { 
-                name: "Ub Perm", 
-                alg: "M2 U' M U2 M' U' M2", 
-                alt: "R2 U R U R' U' R' U' R' U R'", 
-                arrows: [{from:[0,1], to:[1,0]}, {from:[1,0], to:[2,1]}],
-                sides: { top: [C.B, C.R, C.B], right: [C.O, C.O, C.O], bottom: [C.G, C.B, C.G], left: [C.R, C.G, C.R] }
+            {
+                name: "Jb perm",
+                image: "Jb perm.png",
+                alg: "R U R' F' R U R' U' R' F R2 U' R' U'",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
             },
-            { 
-                name: "Z Perm", 
-                alg: "M' U M2 U M2 U M' U2 M2", 
-                alt: "M2 U M2 U M' U2 M2 U2 M'", 
-                arrows: [{from:[1,0], to:[0,1]}, {from:[2,1], to:[1,2]}],
-                sides: { top: [C.B, C.O, C.B], right: [C.O, C.G, C.O], bottom: [C.G, C.R, C.G], left: [C.R, C.B, C.R] }
-            }
-        ];
+            {
+                name: "Na perm",
+                image: "Na perm.png",
+                alg: "r' D r U2 r' D r U2 r' D r U2 r' D r U2 r' D r",
+                arrows: [{from:[0,0], to:[2,2]}, {from:[0,1], to:[2,1]}],
+                sides: { top: [C.O, C.R, C.B], right: [C.B, C.G, C.O], bottom: [C.R, C.O, C.G], left: [C.G, C.B, C.R] }
+            },
+            {
+                name: "Nb perm",
+                image: "Nb perm.png",
+                alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "Ra perm",
+                image: "Ra perm.png",
+                alg: "R U' R' U' R U R D R' U' R D' R' U2 R'",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "Rb perm",
+                image: "Rb perm.png",
+                alg: "R' U2 R U2 R' F R U R' U' R' F' R2 U'",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "Aa perm",
+                image: "Aa perm.png",
+                alg: "y R' F R' B2 R F' R' B2 R2",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "Ab perm",
+                image: "Ab perm.png",
+                alg: "L F' L B2 L' F L B2 L2",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "T perm",
+                image: "T perm.png",
+                alg: "R U R' U' R' F R2 U' R' U' R U R' F'",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "Ua perm",
+                image: "Ua perm.png",
+                alg: "M2 U M' U2 M U M2",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "Ub perm",
+                image: "Ub perm.png",
+                alg: "M2 U' M' U2 M U' M2",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "V perm",
+                image: "V perm.png",
+                alg: "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "Y perm",
+                image: "Y perm.png",
+                alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },{
+                name: "Z perm",
+                image: "Z perm.png",
+                alg: "M2 U M2 U M' U2 M2 U2 M' U2",
+                arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
+                sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
+            },
+        ].sort((a, b) => a.name.localeCompare(b.name));
 
         function renderPllGrid() {
             const grid = document.getElementById('pllGrid');
@@ -1000,32 +1009,43 @@
 
             pllData.forEach(p => {
                 const card = document.createElement('div');
-                card.className = 'bg-slate-800/60 rounded-2xl border border-slate-700/60 p-5 shadow-lg flex flex-col justify-between hover:border-indigo-500/50 transition-all cursor-pointer group';
-                card.onclick = () => copyToClipboard(p.alg, p.name);
-
-                const svg = generateTopDownSVG(p.arrows, p.sides);
+                card.className = 'group relative overflow-hidden rounded-2xl border border-slate-700/70 bg-[#04142c] shadow-lg hover:border-indigo-500/80 hover:shadow-indigo-500/20 hover:-translate-y-1 transition-all duration-200 cursor-pointer aspect-[2/3]';
+                card.onclick = () => openPosterModal(p);
 
                 card.innerHTML = `
-                    <div class="flex items-start justify-between">
-                        <div>
-                            <h3 class="font-extrabold text-lg text-slate-100 group-hover:text-indigo-400 transition-colors">${p.name}</h3>
-                            <span class="text-xs text-slate-400 font-mono">PLL Case</span>
-                        </div>
-                        <div class="w-20 h-20 bg-slate-950 rounded-xl p-1.5 border border-slate-800 flex items-center justify-center shadow-inner">
-                            ${svg}
-                        </div>
-                    </div>
-                    <div class="mt-4 space-y-2">
-                        <div class="bg-slate-900/90 p-2.5 rounded-xl border border-slate-800 font-mono text-xs text-indigo-300 break-words font-semibold">
-                            ${p.alg}
-                        </div>
-                        <div class="text-[11px] text-slate-400 font-mono truncate" title="Alt: ${p.alt}">
-                            <span class="text-slate-500 uppercase text-[10px]">Alt:</span> ${p.alt}
-                        </div>
+                    <img src="${p.image}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]">
+                    <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent p-3 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-between">
+                        <span class="text-xs font-bold text-white">${p.name}</span>
+                        <span class="text-[11px] text-indigo-300 font-semibold flex items-center space-x-1">
+                            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                            <span>View</span>
+                        </span>
                     </div>
                 `;
                 grid.appendChild(card);
             });
+            lucide.createIcons();
+        }
+
+        function openPosterModal(poster) {
+            const modal = document.getElementById('posterModal');
+            const img = document.getElementById('modalPosterImg');
+            const title = document.getElementById('modalPosterTitle');
+            const copyBtn = document.getElementById('modalCopyBtn');
+
+            img.src = poster.image;
+            img.alt = poster.name;
+            title.innerText = poster.name;
+            copyBtn.onclick = () => copyToClipboard(poster.alg, poster.name);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePosterModal() {
+            const modal = document.getElementById('posterModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
         function generateTopDownSVG(arrows = [], sides = null) {
@@ -1085,7 +1105,7 @@
             const cards = document.getElementById('pllGrid').children;
             pllData.forEach((p, idx) => {
                 const match = p.name.toLowerCase().includes(query) || p.alg.toLowerCase().includes(query);
-                cards[idx].style.display = match ? 'flex' : 'none';
+                cards[idx].style.display = match ? 'block' : 'none';
             });
         }
 
@@ -1269,4 +1289,4 @@
     </script>
 </body>
 </html>
-```[cite: 1]
+```[cite: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
