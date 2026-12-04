@@ -162,13 +162,32 @@
     <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 flex flex-col">
 
         <section id="section-timer" class="flex-1 flex flex-col space-y-6">
+
+            <!-- Session Switcher Bar -->
+            <div class="bg-slate-800/60 rounded-2xl p-3 sm:px-4 border border-slate-700/60 shadow-lg backdrop-blur flex items-center justify-between gap-3">
+                <div class="flex items-center space-x-2 overflow-x-auto py-1 flex-1" id="sessionList">
+                    <!-- Session pills rendered dynamically -->
+                </div>
+                <div class="flex items-center space-x-1.5 shrink-0">
+                    <button onclick="openNewSessionModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center space-x-1 shadow-md shadow-indigo-600/25 transition-all" title="Create New Session">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">New Session</span>
+                    </button>
+                    <button onclick="renameCurrentSession()" class="p-1.5 rounded-xl bg-slate-700/70 hover:bg-slate-700 text-slate-300 border border-slate-600/50 transition-colors" title="Rename Current Session">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button onclick="deleteCurrentSession()" id="btnDeleteSession" class="p-1.5 rounded-xl bg-slate-700/70 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-600/50 hover:border-rose-500/30 transition-colors" title="Delete Current Session">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
             
             <!-- Scramble Display Card -->
             <div class="bg-slate-800/60 rounded-2xl p-4 sm:p-6 border border-slate-700/60 shadow-xl backdrop-blur flex flex-col items-center justify-center text-center space-y-3 relative group">
                 <div class="flex items-center justify-between w-full text-xs font-semibold uppercase tracking-wider text-slate-400">
                     <span class="flex items-center space-x-1">
                         <i data-lucide="shuffle" class="w-3.5 h-3.5 text-indigo-400"></i>
-                        <span>WCA 3x3x3 Scramble</span>
+                        <span id="scrambleTypeLabel">WCA 3x3x3 Scramble</span>
                     </span>
                     <button onclick="generateScramble()" class="p-1.5 hover:bg-slate-700/80 rounded-lg transition-colors text-indigo-400 hover:text-indigo-300 flex items-center space-x-1">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
@@ -245,7 +264,7 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-2">
                         <i data-lucide="history" class="w-5 h-5 text-indigo-400"></i>
-                        <h2 class="font-bold text-lg text-slate-100">Session History</h2>
+                        <h2 id="historyHeading" class="font-bold text-lg text-slate-100">Session History</h2>
                     </div>
                     <div class="flex items-center space-x-2">
                         <button onclick="exportSolves()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-slate-200 flex items-center space-x-1 transition-colors">
@@ -376,6 +395,49 @@
 
     </main>
 
+    <!-- NEW SESSION MODAL -->
+    <div id="newSessionModal" onclick="closeNewSessionModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4 transition-opacity duration-200">
+        <div onclick="event.stopPropagation()" class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-slate-100 flex items-center space-x-2">
+                    <i data-lucide="folder-plus" class="w-5 h-5 text-indigo-400"></i>
+                    <span>Create New Session</span>
+                </h3>
+                <button onclick="closeNewSessionModal()" class="text-slate-400 hover:text-slate-200 p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <label for="newSessionInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Session Name</label>
+                <input type="text" id="newSessionInput" placeholder="e.g., 4x4, One-Handed, 2x2..." maxlength="28"
+                    onkeydown="if(event.key==='Enter') confirmCreateSession()"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 select-text">
+            </div>
+
+            <div class="space-y-1.5">
+                <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Quick Presets</span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="fillPresetName('2x2')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition-colors">2x2</button>
+                    <button type="button" onclick="fillPresetName('4x4')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition-colors">4x4</button>
+                    <button type="button" onclick="fillPresetName('5x5')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition-colors">5x5</button>
+                    <button type="button" onclick="fillPresetName('One-Handed')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition-colors">One-Handed</button>
+                    <button type="button" onclick="fillPresetName('Pyraminx')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition-colors">Pyraminx</button>
+                    <button type="button" onclick="fillPresetName('Skewb')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-300 transition-colors">Skewb</button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end space-x-2 pt-2">
+                <button onclick="closeNewSessionModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-colors">
+                    Cancel
+                </button>
+                <button onclick="confirmCreateSession()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition-colors">
+                    Create Session
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- POSTER LIGHTBOX MODAL -->
     <div id="posterModal" onclick="closePosterModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4 sm:p-8 transition-opacity duration-200 cursor-pointer">
         <div onclick="event.stopPropagation()" class="relative max-w-md w-full flex flex-col items-center cursor-default">
@@ -505,11 +567,214 @@
             if (tab === 'trainer') initTrainerQuestion();
         }
 
+        // --- MULTI-SESSION STORAGE ENGINE ---
+        let sessions = [];
+        let activeSessionId = null;
+
+        function initSessions() {
+            const savedSessions = JSON.parse(localStorage.getItem('cubenji_sessions') || 'null');
+            if (savedSessions && Array.isArray(savedSessions) && savedSessions.length > 0) {
+                sessions = savedSessions;
+            } else {
+                // Migrate legacy single-session solves into default "3x3" session
+                const legacySolves = JSON.parse(localStorage.getItem('cubenji_solves') || localStorage.getItem('speedcube_solves') || '[]');
+                sessions = [
+                    {
+                        id: 'session_default_3x3',
+                        name: '3x3',
+                        solves: legacySolves
+                    }
+                ];
+            }
+
+            const savedActiveId = localStorage.getItem('cubenji_active_session');
+            if (savedActiveId && sessions.some(s => s.id === savedActiveId)) {
+                activeSessionId = savedActiveId;
+            } else {
+                activeSessionId = sessions[0].id;
+            }
+            persistSessions();
+        }
+
+        function getActiveSession() {
+            return sessions.find(s => s.id === activeSessionId) || sessions[0];
+        }
+
+        function persistSessions() {
+            localStorage.setItem('cubenji_sessions', JSON.stringify(sessions));
+            localStorage.setItem('cubenji_active_session', activeSessionId);
+        }
+
+        function renderSessionsBar() {
+            const container = document.getElementById('sessionList');
+            container.innerHTML = '';
+
+            sessions.forEach(sess => {
+                const isActive = sess.id === activeSessionId;
+                const btn = document.createElement('button');
+                btn.onclick = () => switchSession(sess.id);
+                btn.className = isActive
+                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-md shadow-indigo-600/20 flex items-center space-x-2 whitespace-nowrap transition-all'
+                    : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900/80 hover:bg-slate-700/80 text-slate-300 border border-slate-700/70 flex items-center space-x-2 whitespace-nowrap transition-all';
+
+                btn.innerHTML = `
+                    <span>${escapeHtml(sess.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded-md text-[10px] font-mono ${isActive ? 'bg-indigo-500/50 text-white' : 'bg-slate-800 text-slate-400'}">${sess.solves.length}</span>
+                `;
+                container.appendChild(btn);
+            });
+
+            const active = getActiveSession();
+            document.getElementById('historyHeading').innerText = `${active.name} History`;
+
+            const delBtn = document.getElementById('btnDeleteSession');
+            if (sessions.length <= 1) {
+                delBtn.classList.add('opacity-40', 'cursor-not-allowed');
+            } else {
+                delBtn.classList.remove('opacity-40', 'cursor-not-allowed');
+            }
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function switchSession(id) {
+            if (timerState === 'running' || timerState === 'holding' || timerState === 'ready') return;
+            if (activeSessionId === id) return;
+            activeSessionId = id;
+            persistSessions();
+            timerDisplay.innerText = '0.000';
+            renderSessionsBar();
+            updateStatsAndHistory();
+            updateQuickActionBar();
+            generateScramble();
+            showToast(`Switched to ${getActiveSession().name}`);
+        }
+
+        function openNewSessionModal() {
+            const modal = document.getElementById('newSessionModal');
+            const input = document.getElementById('newSessionInput');
+            input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeNewSessionModal() {
+            const modal = document.getElementById('newSessionModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function fillPresetName(preset) {
+            const input = document.getElementById('newSessionInput');
+            input.value = preset;
+            input.focus();
+        }
+
+        function confirmCreateSession() {
+            const input = document.getElementById('newSessionInput');
+            const rawName = input.value.trim();
+            if (!rawName) {
+                showToast('Enter a session name first');
+                input.focus();
+                return;
+            }
+
+            const newSess = {
+                id: 'session_' + Date.now(),
+                name: rawName,
+                solves: []
+            };
+            sessions.push(newSess);
+            activeSessionId = newSess.id;
+            persistSessions();
+            closeNewSessionModal();
+            timerDisplay.innerText = '0.000';
+            renderSessionsBar();
+            updateStatsAndHistory();
+            updateQuickActionBar();
+            generateScramble();
+            showToast(`Created "${rawName}"`);
+        }
+
+        function renameCurrentSession() {
+            const active = getActiveSession();
+            const updated = prompt('Rename session:', active.name);
+            if (updated === null) return;
+            const trimmed = updated.trim();
+            if (!trimmed) {
+                showToast('Session name cannot be empty');
+                return;
+            }
+            active.name = trimmed;
+            persistSessions();
+            renderSessionsBar();
+            generateScramble();
+            showToast(`Renamed to "${trimmed}"`);
+        }
+
+        function deleteCurrentSession() {
+            if (sessions.length <= 1) {
+                showToast('Keep at least one session');
+                return;
+            }
+            const active = getActiveSession();
+            if (!confirm(`Delete "${active.name}" and all ${active.solves.length} solves inside it?`)) return;
+
+            sessions = sessions.filter(s => s.id !== active.id);
+            activeSessionId = sessions[0].id;
+            persistSessions();
+            timerDisplay.innerText = '0.000';
+            renderSessionsBar();
+            updateStatsAndHistory();
+            updateQuickActionBar();
+            generateScramble();
+            showToast(`Deleted "${active.name}"`);
+        }
+
+        // --- SCRAMBLE GENERATOR (Adapts to Session Name) ---
         let currentScramble = '';
         function generateScramble() {
-            const faces = ['U', 'D', 'L', 'R', 'F', 'B'];
-            const modifiers = ['', "'", '2'];
-            const length = 20;
+            const active = getActiveSession();
+            const name = active ? active.name.toLowerCase() : '3x3';
+            const labelEl = document.getElementById('scrambleTypeLabel');
+
+            if (name.includes('2x2')) {
+                labelEl.innerText = 'WCA 2x2x2 Scramble';
+                currentScramble = buildStandardScramble(['U', 'R', 'F'], ["", "'", "2"], 9);
+            } else if (name.includes('4x4')) {
+                labelEl.innerText = 'WCA 4x4x4 Scramble';
+                currentScramble = buildWideScramble(['U', 'D', 'L', 'R', 'F', 'B', 'Uw', 'Rw', 'Fw'], 40);
+            } else if (name.includes('5x5')) {
+                labelEl.innerText = 'WCA 5x5x5 Scramble';
+                currentScramble = buildWideScramble(['U', 'D', 'L', 'R', 'F', 'B', 'Uw', 'Dw', 'Lw', 'Rw', 'Fw', 'Bw'], 60);
+            } else if (name.includes('pyra')) {
+                labelEl.innerText = 'WCA Pyraminx Scramble';
+                currentScramble = buildPyraminxScramble();
+            } else if (name.includes('skewb')) {
+                labelEl.innerText = 'WCA Skewb Scramble';
+                currentScramble = buildStandardScramble(['U', 'L', 'R', 'B'], ["", "'"], 9);
+            } else if (name.includes('mega')) {
+                labelEl.innerText = 'WCA Megaminx Scramble';
+                currentScramble = buildMegaminxScramble();
+            } else if (name.includes('clock')) {
+                labelEl.innerText = 'WCA Clock Scramble';
+                currentScramble = buildClockScramble();
+            } else {
+                labelEl.innerText = `WCA 3x3x3 Scramble (${active.name})`;
+                currentScramble = buildStandardScramble(['U', 'D', 'L', 'R', 'F', 'B'], ["", "'", "2"], 20);
+            }
+
+            document.getElementById('scrambleDisplay').innerText = currentScramble;
+        }
+
+        function buildStandardScramble(faces, modifiers, length) {
             const scramble = [];
             let lastFace = -1;
             let secondLastFace = -1;
@@ -517,21 +782,70 @@
             for (let i = 0; i < length; i++) {
                 let faceIndex;
                 do {
-                    faceIndex = Math.floor(Math.random() * 6);
+                    faceIndex = Math.floor(Math.random() * faces.length);
                 } while (
-                    faceIndex === lastFace || 
-                    (faceIndex === secondLastFace && Math.floor(faceIndex / 2) === Math.floor(lastFace / 2))
+                    faceIndex === lastFace ||
+                    (faces.length === 6 && faceIndex === secondLastFace && Math.floor(faceIndex / 2) === Math.floor(lastFace / 2))
                 );
 
                 secondLastFace = lastFace;
                 lastFace = faceIndex;
-
-                const mod = modifiers[Math.floor(Math.random() * 3)];
+                const mod = modifiers[Math.floor(Math.random() * modifiers.length)];
                 scramble.push(faces[faceIndex] + mod);
             }
+            return scramble.join(' ');
+        }
 
-            currentScramble = scramble.join(' ');
-            document.getElementById('scrambleDisplay').innerText = currentScramble;
+        function buildWideScramble(moves, length) {
+            const modifiers = ['', "'", '2'];
+            const scramble = [];
+            let lastBase = '';
+
+            for (let i = 0; i < length; i++) {
+                let move;
+                do {
+                    move = moves[Math.floor(Math.random() * moves.length)];
+                } while (move === lastBase);
+                lastBase = move;
+                const mod = modifiers[Math.floor(Math.random() * modifiers.length)];
+                scramble.push(move + mod);
+            }
+            return scramble.join(' ');
+        }
+
+        function buildPyraminxScramble() {
+            const body = buildStandardScramble(['U', 'L', 'R', 'B'], ["", "'"], 8);
+            const tips = ['u', 'l', 'r', 'b']
+                .map(t => {
+                    const r = Math.floor(Math.random() * 3);
+                    return r === 0 ? '' : r === 1 ? t : t + "'";
+                })
+                .filter(Boolean);
+            return [body, ...tips].join(' ');
+        }
+
+        function buildMegaminxScramble() {
+            const lines = [];
+            for (let row = 0; row < 4; row++) {
+                const line = [];
+                for (let i = 0; i < 10; i++) {
+                    const move = i % 2 === 0 ? 'R' : 'D';
+                    const dir = Math.random() < 0.5 ? '++' : '--';
+                    line.push(move + dir);
+                }
+                line.push(Math.random() < 0.5 ? 'U' : "U'");
+                lines.push(line.join(' '));
+            }
+            return lines.join(' / ');
+        }
+
+        function buildClockScramble() {
+            const pins = ['UR', 'DR', 'DL', 'UL', 'U', 'R', 'D', 'L', 'ALL'];
+            const moves = pins.map(p => {
+                const val = Math.floor(Math.random() * 12) - 5;
+                return `${p}${Math.abs(val)}${val >= 0 ? '+' : '-'}`;
+            });
+            return moves.join(' ');
         }
 
         // --- TIMER STATE ENGINE ---
@@ -542,7 +856,6 @@
         let timerInterval = null;
         let startTime = 0;
         let elapsedTime = 0;
-        let solves = JSON.parse(localStorage.getItem('cubenji_solves') || localStorage.getItem('speedcube_solves') || '[]');
 
         const timerDisplay = document.getElementById('timerDisplay');
         const timerContainer = document.getElementById('timerContainer');
@@ -580,8 +893,13 @@
         function handleKeyDown(e) {
             if (e.key === 'Escape') {
                 closePosterModal();
+                closeNewSessionModal();
                 return;
             }
+            // Do not hijack spacebar while typing in any input/select
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
             if (currentTab !== 'timer') return;
             const isSpace = e.code === 'Space' || e.key === ' ';
             if (isSpace) {
@@ -600,6 +918,9 @@
         }
 
         function handleKeyUp(e) {
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
             if (currentTab !== 'timer') return;
             const isSpace = e.code === 'Space' || e.key === ' ';
             if (isSpace) {
@@ -652,7 +973,8 @@
             setVisualState('idle');
             playBeep(1000, 'sine', 0.1);
 
-            // Save Solve
+            // Save Solve into Active Session
+            const active = getActiveSession();
             const newSolve = {
                 id: Date.now(),
                 time: elapsedTime,
@@ -661,7 +983,7 @@
                 penalty: 'none', // 'none', '+2', 'dnf'
                 date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             };
-            solves.unshift(newSolve);
+            active.solves.unshift(newSolve);
             saveSolves();
             generateScramble();
         }
@@ -710,12 +1032,14 @@
         }
 
         function saveSolves() {
-            localStorage.setItem('cubenji_solves', JSON.stringify(solves));
+            persistSessions();
+            renderSessionsBar();
             updateStatsAndHistory();
             updateQuickActionBar();
         }
 
         function updateQuickActionBar() {
+            const solves = getActiveSession().solves;
             if (solves.length === 0) {
                 quickActions.classList.add('hidden');
                 return;
@@ -738,16 +1062,20 @@
         }
 
         function toggleLastSolvePenalty(type) {
+            const solves = getActiveSession().solves;
             if (solves.length === 0) return;
             togglePenalty(solves[0].id, type);
         }
 
         function deleteLastSolve() {
+            const solves = getActiveSession().solves;
             if (solves.length === 0) return;
             deleteSolve(solves[0].id);
         }
 
         function updateStatsAndHistory() {
+            const solves = getActiveSession().solves;
+
             // Update Stats Display
             document.getElementById('statCount').innerText = solves.length;
 
@@ -796,6 +1124,7 @@
         }
 
         function calculateAverage(n) {
+            const solves = getActiveSession().solves;
             if (solves.length < n) return '--';
             const recent = solves.slice(0, n);
             const times = recent.map(s => {
@@ -814,6 +1143,7 @@
         }
 
         function togglePenalty(id, type) {
+            const solves = getActiveSession().solves;
             const solve = solves.find(s => s.id === id);
             if (!solve) return;
             solve.penalty = solve.penalty === type ? 'none' : type;
@@ -821,29 +1151,33 @@
         }
 
         function deleteSolve(id) {
-            solves = solves.filter(s => s.id !== id);
+            const active = getActiveSession();
+            active.solves = active.solves.filter(s => s.id !== id);
             saveSolves();
             showToast('Solve deleted');
         }
 
         function confirmClearSolves() {
-            if (solves.length === 0) return;
-            if (confirm('Are you sure you want to clear all session solves?')) {
-                solves = [];
+            const active = getActiveSession();
+            if (active.solves.length === 0) return;
+            if (confirm(`Are you sure you want to clear all solves in "${active.name}"?`)) {
+                active.solves = [];
                 saveSolves();
-                showToast('Session cleared');
+                showToast(`${active.name} cleared`);
             }
         }
 
         function exportSolves() {
-            if (solves.length === 0) {
+            const active = getActiveSession();
+            if (active.solves.length === 0) {
                 showToast('No solves to export');
                 return;
             }
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(solves, null, 2));
+            const safeName = active.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(active.solves, null, 2));
             const downloadAnchor = document.createElement('a');
             downloadAnchor.setAttribute("href", dataStr);
-            downloadAnchor.setAttribute("download", `cubenji_solves_${new Date().toISOString().slice(0,10)}.json`);
+            downloadAnchor.setAttribute("download", `cubenji_${safeName}_${new Date().toISOString().slice(0,10)}.json`);
             document.body.appendChild(downloadAnchor);
             downloadAnchor.click();
             downloadAnchor.remove();
@@ -1277,8 +1611,11 @@
 
         // --- APPLICATION INITIALIZATION ---
         window.onload = function() {
+            initSessions();
+            renderSessionsBar();
             generateScramble();
             updateStatsAndHistory();
+            updateQuickActionBar();
             renderPllGrid();
             renderOllGrid();
             lucide.createIcons();
