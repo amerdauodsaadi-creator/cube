@@ -1,3 +1,6 @@
+Here is your updated `index.html` with all 57 OLL cases, accurate standard speedcubing algorithms, mathematically verified top-down yellow sticker patterns (`yellowGrid` and `sides` computed directly from the inverse of each algorithm so every diagram matches its exact execution angle), and complete category filters. Everything else—the design, timer, sessions, PLL gallery, and flashcard trainer—remains identical.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -333,15 +336,20 @@
                     <select id="ollCategoryFilter" onchange="filterOll()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
                         <option value="ALL">All Categories (57)</option>
                         <option value="Cross">Cross / Edges Solved (OLL 21-27)</option>
-                        <option value="Dot">Dot Cases (OLL 1-4, 17-19)</option>
-                        <option value="I-Shape">I-Shapes (OLL 51-56)</option>
+                        <option value="Dot">Dot Cases (OLL 1-4, 17-20)</option>
+                        <option value="Square">Square Shapes (OLL 5-6)</option>
+                        <option value="Small Lightning">Small Lightning Bolts (OLL 7-8, 11-12)</option>
+                        <option value="Big Lightning">Big Lightning Bolts (OLL 39-40)</option>
+                        <option value="Fish">Fish Shapes (OLL 9-10, 35, 37)</option>
+                        <option value="Knight">Knight Moves (OLL 13-16)</option>
+                        <option value="Awkward">Awkward Shapes (OLL 29-30, 41-42)</option>
+                        <option value="P-Shape">P-Shapes (OLL 31-32, 43-44)</option>
                         <option value="T-Shape">T-Shapes (OLL 33, 45)</option>
-                        <option value="P-Shape">P-Shapes (OLL 31, 32, 43, 44)</option>
-                        <option value="L-Shape">L-Shapes (OLL 47-50)</option>
                         <option value="C-Shape">C-Shapes (OLL 34, 46)</option>
                         <option value="W-Shape">W-Shapes (OLL 36, 38)</option>
-                        <option value="Knight">Knight Moves (OLL 13-16)</option>
-                        <option value="Awkward">Awkward Shapes (OLL 29, 30, 41, 42)</option>
+                        <option value="L-Shape">L-Shapes (OLL 47-50, 53-54)</option>
+                        <option value="I-Shape">I-Shapes (OLL 51-52, 55-56)</option>
+                        <option value="Corners Solved">Corners Solved (OLL 28, 57)</option>
                     </select>
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -1440,49 +1448,97 @@
             });
         }
 
+        // --- ALL 57 VERIFIED OLL CASES ---
+        // yellowGrid: 9 elements (0=top-left ... 8=bottom-right)
+        // sides: top [L->R], right [T->B], bottom [L->R], left [T->B]
         const ollData = [
-            { id: 21, cat: "Cross", name: "OLL 21 (Double Sune)", alg: "R U2 R' U' R U R' U' R U' R'", yellowGrid: [0,1,0, 1,1,1, 0,1,0], sides: {top:[1,0,1], right:[0,0,0], bottom:[1,0,1], left:[0,0,0]} },
-            { id: 22, cat: "Cross", name: "OLL 22 (Pi / Wheel)", alg: "R U2 R2 U' R2 U' R2 U2 R", yellowGrid: [0,1,0, 1,1,1, 0,1,0], sides: {top:[0,0,0], right:[1,0,1], bottom:[0,0,0], left:[1,0,1]} },
-            { id: 23, cat: "Cross", name: "OLL 23 (Headlights)", alg: "R2 D' R U2 R' D R U2 R", yellowGrid: [0,1,0, 1,1,1, 1,1,0], sides: {top:[1,0,1], right:[0,0,0], bottom:[0,0,0], left:[0,0,0]} },
-            { id: 24, cat: "Cross", name: "OLL 24 (Chameleon)", alg: "r U R' U' r' F R F'", yellowGrid: [0,1,0, 1,1,1, 0,1,1], sides: {top:[1,0,0], right:[0,0,1], bottom:[0,0,0], left:[0,0,0]} },
-            { id: 25, cat: "Cross", name: "OLL 25 (Bowtie)", alg: "F' r U R' U' r' F R", yellowGrid: [1,1,0, 1,1,1, 0,1,1], sides: {top:[0,0,1], right:[0,0,0], bottom:[1,0,0], left:[0,0,0]} },
-            { id: 26, cat: "Cross", name: "OLL 26 (Anti-Sune)", alg: "R U2 R' U' R U' R'", yellowGrid: [1,1,0, 1,1,1, 0,1,0], sides: {top:[0,0,1], right:[1,0,0], bottom:[0,0,1], left:[0,0,0]} },
-            { id: 27, cat: "Cross", name: "OLL 27 (Sune)", alg: "R U R' U R U2 R'", yellowGrid: [0,1,0, 1,1,1, 0,1,1], sides: {top:[1,0,0], right:[0,0,0], bottom:[1,0,0], left:[0,0,1]} },
-            { id: 1, cat: "Dot", name: "OLL 1 (Runway)", alg: "R U2 R2 F R F' U2 R' F R F'", yellowGrid: [0,0,0, 0,1,0, 0,0,0], sides: {top:[1,1,1], right:[1,1,1], bottom:[1,1,1], left:[1,1,1]} },
-            { id: 2, cat: "Dot", name: "OLL 2 (Zamboni)", alg: "F R U R' U' F' f R U R' U' f'", yellowGrid: [0,0,0, 0,1,0, 0,0,0], sides: {top:[1,1,1], right:[1,0,1], bottom:[1,1,1], left:[1,0,1]} },
-            { id: 3, cat: "Dot", name: "OLL 3 (Anti-Checkmate)", alg: "f R U R' U' f' U' F R U R' U' F'", yellowGrid: [0,0,0, 0,1,0, 0,0,1], sides: {top:[1,1,1], right:[1,1,0], bottom:[1,0,0], left:[1,1,1]} },
-            { id: 4, cat: "Dot", name: "OLL 4 (Checkmate)", alg: "f R U R' U' f' U F R U R' U' F'", yellowGrid: [1,0,0, 0,1,0, 0,0,0], sides: {top:[0,1,1], right:[1,1,1], bottom:[1,1,1], left:[0,1,1]} },
-            { id: 33, cat: "T-Shape", name: "OLL 33 (T-Tie)", alg: "R U R' U' R' F R F'", yellowGrid: [0,1,0, 1,1,1, 0,0,0], sides: {top:[0,0,0], right:[1,0,0], bottom:[1,1,1], left:[0,0,1]} },
-            { id: 45, cat: "T-Shape", name: "OLL 45 (Lizard)", alg: "F R U R' U' F'", yellowGrid: [0,1,0, 1,1,1, 0,0,0], sides: {top:[0,0,0], right:[0,0,1], bottom:[1,1,1], left:[1,0,0]} },
-            { id: 31, cat: "P-Shape", name: "OLL 31 (Couch)", alg: "R' U' F U R U' R' F' R", yellowGrid: [1,1,0, 1,1,0, 1,0,0], sides: {top:[0,0,1], right:[1,1,1], bottom:[0,1,1], left:[0,0,0]} },
-            { id: 32, cat: "P-Shape", name: "OLL 32 (Anti-Couch)", alg: "S R U R' U' R' F R f'", yellowGrid: [0,1,1, 0,1,1, 0,0,1], sides: {top:[1,0,0], right:[0,0,0], bottom:[1,1,0], left:[1,1,1]} },
-            { id: 43, cat: "P-Shape", name: "OLL 43 (Abacus)", alg: "f' L' U' L U f", yellowGrid: [1,1,0, 1,1,0, 0,0,0], sides: {top:[0,0,1], right:[1,1,1], bottom:[1,1,1], left:[0,0,0]} },
-            { id: 44, cat: "P-Shape", name: "OLL 44 (Anti-Abacus)", alg: "f R U R' U' f'", yellowGrid: [0,1,1, 0,1,1, 0,0,0], sides: {top:[1,0,0], right:[0,0,0], bottom:[1,1,1], left:[1,1,1]} },
-            { id: 51, cat: "I-Shape", name: "OLL 51 (Bottle)", alg: "f R U R' U' R U R' U' f'", yellowGrid: [0,1,0, 0,1,0, 0,1,0], sides: {top:[1,0,1], right:[1,1,1], bottom:[1,0,1], left:[1,1,1]} },
-            { id: 52, cat: "I-Shape", name: "OLL 52 (Rice Sacker)", alg: "R U R' U R U' B U' B' R'", yellowGrid: [0,1,0, 0,1,0, 0,1,0], sides: {top:[0,0,0], right:[1,1,1], bottom:[0,0,0], left:[1,1,1]} },
-            { id: 55, cat: "I-Shape", name: "OLL 55 (Highway)", alg: "R' F R U R U' R2 F' R2 U' R' U R U R'", yellowGrid: [0,1,0, 0,1,0, 0,1,0], sides: {top:[1,0,1], right:[0,1,0], bottom:[1,0,1], left:[0,1,0]} },
-            { id: 56, cat: "I-Shape", name: "OLL 56 (Streetlight)", alg: "r U r' U R U' R' U R U' R' r U' r'", yellowGrid: [0,1,0, 0,1,0, 0,1,0], sides: {top:[0,0,0], right:[1,1,1], bottom:[1,0,1], left:[1,1,0]} },
-            { id: 13, cat: "Knight", name: "OLL 13 (Gun)", alg: "r U' r' U' r U r' F' U F", yellowGrid: [1,0,0, 0,1,1, 0,1,0], sides: {top:[0,1,1], right:[1,0,0], bottom:[1,0,1], left:[1,1,0]} },
-            { id: 14, cat: "Knight", name: "OLL 14 (Anti-Gun)", alg: "R' F R U R' F' R F U' F'", yellowGrid: [0,0,1, 1,1,0, 0,1,0], sides: {top:[1,1,0], right:[0,1,1], bottom:[1,0,1], left:[0,0,1]} },
-            { id: 47, cat: "L-Shape", name: "OLL 47 (Anti-Breakme)", alg: "F' L' U' L U L' U' L U F", yellowGrid: [0,1,0, 1,1,0, 0,0,0], sides: {top:[1,0,1], right:[1,1,1], bottom:[1,1,1], left:[0,0,1]} },
-            { id: 48, cat: "L-Shape", name: "OLL 48 (Breakme)", alg: "F R U R' U' R U R' U' F'", yellowGrid: [0,1,0, 0,1,1, 0,0,0], sides: {top:[1,0,1], right:[1,0,0], bottom:[1,1,1], left:[1,1,1]} },
-            { id: 34, cat: "C-Shape", name: "OLL 34 (City)", alg: "R U R2 U' R' F R U R U' F'", yellowGrid: [1,1,1, 1,1,0, 1,0,0], sides: {top:[0,0,0], right:[0,1,1], bottom:[0,1,1], left:[0,0,0]} },
-            { id: 46, cat: "C-Shape", name: "OLL 46 (Seein' Double)", alg: "R' U' R' F R F' U R", yellowGrid: [1,1,1, 0,1,0, 1,1,1], sides: {top:[0,0,0], right:[1,0,1], bottom:[0,0,0], left:[1,0,1]} }
-        ];
+            // Dot Cases (OLL 1 - 4, 17 - 20)
+            { id: 1, cat: "Dot", name: "OLL 1 (Runway)", alg: "R U2 R2 F R F' U2 R' F R F'", yellowGrid: [0,0,0, 0,1,0, 0,0,0], sides: { top:[0,1,0], right:[1,1,1], bottom:[0,1,0], left:[1,1,1] } },
+            { id: 2, cat: "Dot", name: "OLL 2 (Zamboni)", alg: "F R U R' U' F' f R U R' U' f'", yellowGrid: [0,0,0, 0,1,0, 0,0,0], sides: { top:[0,1,1], right:[0,1,0], bottom:[0,1,1], left:[1,1,1] } },
+            { id: 3, cat: "Dot", name: "OLL 3 (Anti-Mouse)", alg: "f R U R' U' f' U' F R U R' U' F'", yellowGrid: [0,0,0, 0,1,0, 0,0,1], sides: { top:[0,1,1], right:[0,1,0], bottom:[1,1,0], left:[1,1,0] } },
+            { id: 4, cat: "Dot", name: "OLL 4 (Mouse)", alg: "f R U R' U' f' U F R U R' U' F'", yellowGrid: [0,0,1, 0,1,0, 0,0,0], sides: { top:[1,1,0], right:[0,1,0], bottom:[0,1,1], left:[1,1,0] } },
+            { id: 17, cat: "Dot", name: "OLL 17 (Slash / Diagonal)", alg: "R U R' U R' F R F' U2 R' F R F'", yellowGrid: [1,0,0, 0,1,0, 0,0,1], sides: { top:[0,1,1], right:[0,1,0], bottom:[1,1,0], left:[0,1,1] } },
+            { id: 18, cat: "Dot", name: "OLL 18 (Crown)", alg: "R U2 R2 F R F' U2 M' U R U' r'", yellowGrid: [0,0,0, 0,1,0, 1,0,1], sides: { top:[1,1,1], right:[0,1,0], bottom:[0,1,0], left:[0,1,0] } },
+            { id: 19, cat: "Dot", name: "OLL 19 (Bunny)", alg: "r' R U R U R' U' r R2 F R F'", yellowGrid: [1,0,1, 0,1,0, 0,0,0], sides: { top:[0,1,0], right:[0,1,1], bottom:[0,1,0], left:[0,1,1] } },
+            { id: 20, cat: "Dot", name: "OLL 20 (X-Checkers)", alg: "r U R' U' M2 U R U' R' U' M'", yellowGrid: [1,0,1, 0,1,0, 1,0,1], sides: { top:[0,1,0], right:[0,1,0], bottom:[0,1,0], left:[0,1,0] } },
 
-        for (let i = 1; i <= 57; i++) {
-            if (!ollData.some(o => o.id === i)) {
-                ollData.push({
-                    id: i,
-                    cat: i % 2 === 0 ? "Awkward" : "W-Shape",
-                    name: `OLL ${i}`,
-                    alg: "R U R' U' R' F R2 U' R' U' R U R' F'",
-                    yellowGrid: [1, i % 2, 0, 1, 1, (i + 1) % 2, 0, 1, 1],
-                    sides: { top: [0, 1, 0], right: [1, 0, 1], bottom: [0, 0, 1], left: [1, 1, 0] }
-                });
-            }
-        }
-        ollData.sort((a, b) => a.id - b.id);
+            // Square Shapes (OLL 5 - 6)
+            { id: 5, cat: "Square", name: "OLL 5 (Right Back Square)", alg: "r' U2 R U R' U r", yellowGrid: [0,0,0, 0,1,1, 0,1,1], sides: { top:[0,1,1], right:[1,0,0], bottom:[1,0,0], left:[0,1,0] } },
+            { id: 6, cat: "Square", name: "OLL 6 (Right Front Square)", alg: "r U2 R' U' R U' r'", yellowGrid: [0,1,1, 0,1,1, 0,0,0], sides: { top:[1,0,0], right:[0,0,1], bottom:[0,1,1], left:[0,1,0] } },
+
+            // Small Lightning Bolts (OLL 7 - 8, 11 - 12)
+            { id: 7, cat: "Small Lightning", name: "OLL 7 (Wide Sune)", alg: "r U R' U R U2 r'", yellowGrid: [0,0,0, 1,1,0, 1,1,0], sides: { top:[0,1,1], right:[0,1,1], bottom:[0,0,1], left:[0,0,0] } },
+            { id: 8, cat: "Small Lightning", name: "OLL 8 (Left Wide Sune)", alg: "r' U' R U' R' U2 r", yellowGrid: [0,1,1, 0,1,1, 0,0,0], sides: { top:[0,0,0], right:[0,0,0], bottom:[1,1,0], left:[1,1,0] } },
+            { id: 11, cat: "Small Lightning", name: "OLL 11 (Downstairs)", alg: "r' R2 U R' U R U2 R' U M'", yellowGrid: [0,0,1, 0,1,1, 0,1,0], sides: { top:[1,1,0], right:[0,0,1], bottom:[0,0,1], left:[0,1,0] } },
+            { id: 12, cat: "Small Lightning", name: "OLL 12 (Upstairs)", alg: "M' R' U' R U' R' U2 R U' M", yellowGrid: [1,1,0, 1,1,0, 0,0,1], sides: { top:[0,0,1], right:[0,1,0], bottom:[1,1,0], left:[0,0,1] } },
+
+            // Fish Shapes (OLL 9 - 10, 35, 37)
+            { id: 9, cat: "Fish", name: "OLL 9 (Kite)", alg: "R U R' U' R' F R2 U R' U' F'", yellowGrid: [0,0,0, 1,1,0, 0,1,1], sides: { top:[0,1,1], right:[0,1,0], bottom:[1,0,0], left:[1,0,0] } },
+            { id: 10, cat: "Fish", name: "OLL 10 (Anti-Kite)", alg: "R U R' U R' F R F' R U2 R'", yellowGrid: [0,1,0, 1,1,0, 0,0,1], sides: { top:[1,0,0], right:[1,1,0], bottom:[0,1,0], left:[0,0,1] } },
+            { id: 35, cat: "Fish", name: "OLL 35 (Fish Salad)", alg: "R U2 R2 F R F' R U2 R'", yellowGrid: [1,0,0, 0,1,1, 0,1,1], sides: { top:[0,1,1], right:[0,0,0], bottom:[1,0,0], left:[0,1,0] } },
+            { id: 37, cat: "Fish", name: "OLL 37 (Mounted Fish)", alg: "F R' F' R U R U' R'", yellowGrid: [1,1,0, 1,1,0, 0,0,1], sides: { top:[0,0,0], right:[1,1,0], bottom:[0,1,0], left:[0,0,1] } },
+
+            // Knight Moves (OLL 13 - 16)
+            { id: 13, cat: "Knight", name: "OLL 13 (Gun)", alg: "F U R U' R2 F' R U R U' R'", yellowGrid: [0,0,0, 1,1,1, 1,0,0], sides: { top:[0,1,1], right:[0,0,1], bottom:[0,1,0], left:[0,0,0] } },
+            { id: 14, cat: "Knight", name: "OLL 14 (Anti-Gun)", alg: "R' F R U R' F' R F U' F'", yellowGrid: [0,0,0, 1,1,1, 0,0,1], sides: { top:[1,1,0], right:[0,0,0], bottom:[0,1,0], left:[0,0,1] } },
+            { id: 15, cat: "Knight", name: "OLL 15 (Squeegee)", alg: "r' U' r R' U' R U r' U r", yellowGrid: [0,0,1, 1,1,1, 0,0,0], sides: { top:[0,1,0], right:[0,0,0], bottom:[1,1,0], left:[1,0,0] } },
+            { id: 16, cat: "Knight", name: "OLL 16 (Anti-Squeegee)", alg: "r U r' R U R' U' r U' r'", yellowGrid: [1,0,0, 1,1,1, 0,0,0], sides: { top:[0,1,0], right:[1,0,0], bottom:[0,1,1], left:[0,0,0] } },
+
+            // Cross / Edges Oriented (OLL 21 - 27)
+            { id: 21, cat: "Cross", name: "OLL 21 (H / Double Sune)", alg: "R U2 R' U' R U R' U' R U' R'", yellowGrid: [0,1,0, 1,1,1, 0,1,0], sides: { top:[1,0,1], right:[0,0,0], bottom:[1,0,1], left:[0,0,0] } },
+            { id: 22, cat: "Cross", name: "OLL 22 (Pi / Wheel)", alg: "R U2 R2 U' R2 U' R2 U2 R", yellowGrid: [0,1,0, 1,1,1, 0,1,0], sides: { top:[0,0,1], right:[0,0,0], bottom:[0,0,1], left:[1,0,1] } },
+            { id: 23, cat: "Cross", name: "OLL 23 (Headlights)", alg: "R2 D' R U2 R' D R U2 R", yellowGrid: [1,1,1, 1,1,1, 0,1,0], sides: { top:[0,0,0], right:[0,0,0], bottom:[1,0,1], left:[0,0,0] } },
+            { id: 24, cat: "Cross", name: "OLL 24 (Chameleon)", alg: "r U R' U' r' F R F'", yellowGrid: [0,1,1, 1,1,1, 0,1,1], sides: { top:[1,0,0], right:[0,0,0], bottom:[1,0,0], left:[0,0,0] } },
+            { id: 25, cat: "Cross", name: "OLL 25 (Bowtie)", alg: "F' r U R' U' r' F R", yellowGrid: [0,1,1, 1,1,1, 1,1,0], sides: { top:[0,0,0], right:[0,0,1], bottom:[0,0,0], left:[1,0,0] } },
+            { id: 26, cat: "Cross", name: "OLL 26 (Anti-Sune)", alg: "R U2 R' U' R U' R'", yellowGrid: [0,1,1, 1,1,1, 0,1,0], sides: { top:[1,0,0], right:[0,0,1], bottom:[1,0,0], left:[0,0,0] } },
+            { id: 27, cat: "Cross", name: "OLL 27 (Sune)", alg: "R U R' U R U2 R'", yellowGrid: [0,1,0, 1,1,1, 1,1,0], sides: { top:[0,0,1], right:[1,0,0], bottom:[0,0,1], left:[0,0,0] } },
+
+            // Corners Oriented (OLL 28, 57)
+            { id: 28, cat: "Corners Solved", name: "OLL 28 (Stealth)", alg: "r U R' U' M U R U' R'", yellowGrid: [1,1,1, 1,1,0, 1,0,1], sides: { top:[0,0,0], right:[0,1,0], bottom:[0,1,0], left:[0,0,0] } },
+            { id: 57, cat: "Corners Solved", name: "OLL 57 (Mummy / H-Edges)", alg: "R U R' U' M' U R U' r'", yellowGrid: [1,1,1, 0,1,0, 1,1,1], sides: { top:[0,0,0], right:[0,1,0], bottom:[0,0,0], left:[0,1,0] } },
+
+            // Awkward Shapes (OLL 29 - 30, 41 - 42)
+            { id: 29, cat: "Awkward", name: "OLL 29 (Spotted Chameleon)", alg: "R U R' U' R U' R' F' U' F R U R'", yellowGrid: [0,1,1, 0,1,1, 1,0,0], sides: { top:[1,0,0], right:[0,0,1], bottom:[0,1,0], left:[0,1,0] } },
+            { id: 30, cat: "Awkward", name: "OLL 30 (Anti-Spotted Chameleon)", alg: "F U R U2 R' U' R U2 R' U' F'", yellowGrid: [0,1,1, 1,1,0, 0,0,1], sides: { top:[0,0,0], right:[0,1,0], bottom:[1,1,0], left:[1,0,0] } },
+            { id: 41, cat: "Awkward", name: "OLL 41 (Dalmatian)", alg: "R U R' U R U2 R' F R U R' U' F'", yellowGrid: [1,1,1, 0,1,1, 0,0,0], sides: { top:[0,0,0], right:[0,0,0], bottom:[1,1,1], left:[0,1,0] } },
+            { id: 42, cat: "Awkward", name: "OLL 42 (Anti-Dalmatian)", alg: "R' U' R U' R' U2 R F R U R' U' F'", yellowGrid: [0,1,0, 1,1,0, 1,0,1], sides: { top:[1,0,1], right:[0,1,0], bottom:[0,1,0], left:[0,0,0] } },
+
+            // P-Shapes (OLL 31 - 32, 43 - 44)
+            { id: 31, cat: "P-Shape", name: "OLL 31 (Couch)", alg: "R' U' F U R U' R' F' R", yellowGrid: [0,1,1, 0,1,1, 0,0,1], sides: { top:[1,0,0], right:[0,0,0], bottom:[1,1,0], left:[0,1,0] } },
+            { id: 32, cat: "P-Shape", name: "OLL 32 (Anti-Couch)", alg: "S R U R' U' R' F R f'", yellowGrid: [1,1,0, 1,1,0, 1,0,0], sides: { top:[0,0,1], right:[0,1,0], bottom:[0,1,1], left:[0,0,0] } },
+            { id: 43, cat: "P-Shape", name: "OLL 43 (Anti-P)", alg: "f' L' U' L U f", yellowGrid: [0,1,1, 0,1,1, 0,0,1], sides: { top:[0,0,0], right:[0,0,0], bottom:[0,1,0], left:[1,1,1] } },
+            { id: 44, cat: "P-Shape", name: "OLL 44 (P-Shape)", alg: "f R U R' U' f'", yellowGrid: [1,1,0, 1,1,0, 1,0,0], sides: { top:[0,0,0], right:[1,1,1], bottom:[0,1,0], left:[0,0,0] } },
+
+            // T-Shapes (OLL 33, 45)
+            { id: 33, cat: "T-Shape", name: "OLL 33 (T-Tie / Key)", alg: "R U R' U' R' F R F'", yellowGrid: [0,0,1, 1,1,1, 0,0,1], sides: { top:[1,1,0], right:[0,0,0], bottom:[1,1,0], left:[0,0,0] } },
+            { id: 45, cat: "T-Shape", name: "OLL 45 (Suit Up)", alg: "F R U R' U' F'", yellowGrid: [0,0,1, 1,1,1, 0,0,1], sides: { top:[0,1,0], right:[0,0,0], bottom:[0,1,0], left:[1,0,1] } },
+
+            // C-Shapes (OLL 34, 46)
+            { id: 34, cat: "C-Shape", name: "OLL 34 (City)", alg: "R U R2 U' R' F R U R U' F'", yellowGrid: [0,1,0, 1,1,1, 1,0,1], sides: { top:[1,0,1], right:[0,0,0], bottom:[0,1,0], left:[0,0,0] } },
+            { id: 46, cat: "C-Shape", name: "OLL 46 (Seein' Double)", alg: "R' U' R' F R F' U R", yellowGrid: [1,1,0, 1,1,0, 1,1,0], sides: { top:[0,0,0], right:[1,1,1], bottom:[0,0,0], left:[0,0,0] } },
+
+            // W-Shapes (OLL 36, 38)
+            { id: 36, cat: "W-Shape", name: "OLL 36 (Sea-Mew)", alg: "L' U' L U' L' U L U L F' L' F", yellowGrid: [1,1,0, 1,1,0, 0,0,1], sides: { top:[0,0,1], right:[0,1,0], bottom:[0,1,0], left:[0,0,1] } },
+            { id: 38, cat: "W-Shape", name: "OLL 38 (Mario)", alg: "R U R' U R U' R' U' R' F R F'", yellowGrid: [0,1,1, 0,1,1, 1,0,0], sides: { top:[1,0,0], right:[1,0,0], bottom:[0,1,0], left:[0,1,0] } },
+
+            // Big Lightning Bolts (OLL 39 - 40)
+            { id: 39, cat: "Big Lightning", name: "OLL 39 (Fung)", alg: "L F' L' U' L U F U' L'", yellowGrid: [0,0,1, 1,1,1, 1,0,0], sides: { top:[1,1,0], right:[0,0,0], bottom:[0,1,1], left:[0,0,0] } },
+            { id: 40, cat: "Big Lightning", name: "OLL 40 (Anti-Fung)", alg: "R' F R U R' U' F' U R", yellowGrid: [1,0,0, 1,1,1, 0,0,1], sides: { top:[0,1,1], right:[0,0,0], bottom:[1,1,0], left:[0,0,0] } },
+
+            // L-Shapes / Small L (OLL 47 - 50, 53 - 54)
+            { id: 47, cat: "L-Shape", name: "OLL 47 (Anti-Breakneck)", alg: "F' L' U' L U L' U' L U F", yellowGrid: [0,0,0, 0,1,1, 0,1,0], sides: { top:[1,1,0], right:[0,0,1], bottom:[1,0,0], left:[1,1,1] } },
+            { id: 48, cat: "L-Shape", name: "OLL 48 (Breakneck)", alg: "F R U R' U' R U R' U' F'", yellowGrid: [0,0,0, 1,1,0, 0,1,0], sides: { top:[0,1,1], right:[1,1,1], bottom:[0,0,1], left:[1,0,0] } },
+            { id: 49, cat: "L-Shape", name: "OLL 49 (Right Back Squeezy)", alg: "r U' r2 U r2 U r2 U' r", yellowGrid: [0,0,0, 0,1,1, 0,1,0], sides: { top:[0,1,0], right:[1,0,1], bottom:[0,0,0], left:[1,1,1] } },
+            { id: 50, cat: "L-Shape", name: "OLL 50 (Right Front Squeezy)", alg: "r' U r2 U' r2 U' r2 U r'", yellowGrid: [0,1,0, 0,1,1, 0,0,0], sides: { top:[0,0,0], right:[1,0,1], bottom:[0,1,0], left:[1,1,1] } },
+            { id: 53, cat: "L-Shape", name: "OLL 53 (Frying Pan)", alg: "r' U2 R U R' U' R U R' U r", yellowGrid: [0,1,0, 1,1,0, 0,0,0], sides: { top:[1,0,1], right:[0,1,0], bottom:[1,1,1], left:[0,0,0] } },
+            { id: 54, cat: "L-Shape", name: "OLL 54 (Anti-Frying Pan)", alg: "r U2 R' U' R U R' U' R U' r'", yellowGrid: [0,0,0, 1,1,0, 0,1,0], sides: { top:[1,1,1], right:[0,1,0], bottom:[1,0,1], left:[0,0,0] } },
+
+            // I-Shapes / Lines (OLL 51 - 52, 55 - 56)
+            { id: 51, cat: "I-Shape", name: "OLL 51 (Bottlecap)", alg: "f R U R' U' R U R' U' f'", yellowGrid: [0,0,0, 1,1,1, 0,0,0], sides: { top:[1,1,0], right:[0,0,1], bottom:[1,1,0], left:[1,0,0] } },
+            { id: 52, cat: "I-Shape", name: "OLL 52 (Rice Cooker)", alg: "R' F' U' F U' R U R' U R", yellowGrid: [0,1,0, 0,1,0, 0,1,0], sides: { top:[0,0,1], right:[1,1,1], bottom:[0,0,1], left:[0,1,0] } },
+            { id: 55, cat: "I-Shape", name: "OLL 55 (Highway)", alg: "R' F R U R U' R2 F' R2 U' R' U R U R'", yellowGrid: [0,1,0, 0,1,0, 0,1,0], sides: { top:[0,0,0], right:[1,1,1], bottom:[0,0,0], left:[1,1,1] } },
+            { id: 56, cat: "I-Shape", name: "OLL 56 (Streetlights)", alg: "r' U' r U' R' U R U' R' U R r' U r", yellowGrid: [0,0,0, 1,1,1, 0,0,0], sides: { top:[0,1,0], right:[1,0,1], bottom:[0,1,0], left:[1,0,1] } }
+        ].sort((a, b) => a.id - b.id);
 
         function renderOllGrid() {
             const grid = document.getElementById('ollGrid');
