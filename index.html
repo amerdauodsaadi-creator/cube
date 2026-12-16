@@ -123,9 +123,9 @@
                         <i data-lucide="layers" class="w-4 h-4"></i>
                         <span>OLL (57)</span>
                     </button>
-                    <button onclick="switchTab('trainer')" id="nav-trainer" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
-                        <i data-lucide="brain-circuit" class="w-4 h-4"></i>
-                        <span>Flashcard Trainer</span>
+                    <button onclick="switchTab('about')" id="nav-about" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                        <i data-lucide="info" class="w-4 h-4"></i>
+                        <span>About Us</span>
                     </button>
                 </nav>
 
@@ -152,8 +152,8 @@
             <button onclick="switchTab('oll')" id="mob-nav-oll" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
                 <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>OLL</span>
             </button>
-            <button onclick="switchTab('trainer')" id="mob-nav-trainer" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
-                <i data-lucide="brain-circuit" class="w-3.5 h-3.5"></i><span>Trainer</span>
+            <button onclick="switchTab('about')" id="mob-nav-about" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
+                <i data-lucide="info" class="w-3.5 h-3.5"></i><span>About Us</span>
             </button>
         </div>
     </header>
@@ -361,40 +361,89 @@
             </div>
         </section>
 
-        <section id="section-trainer" class="hidden flex-1 flex flex-col items-center justify-center space-y-6">
-            <div class="w-full max-w-xl bg-slate-800/80 rounded-3xl border border-slate-700/80 p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center space-y-6">
-                <div class="flex items-center justify-between w-full">
-                    <div class="flex space-x-2">
-                        <button onclick="setTrainerType('pll')" id="trainer-type-pll" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow">PLL Mode</button>
-                        <button onclick="setTrainerType('oll')" id="trainer-type-oll" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300 hover:bg-slate-600">OLL Mode</button>
+        <!-- ABOUT US SECTION -->
+        <section id="section-about" class="hidden flex-1 flex flex-col space-y-6 max-w-4xl mx-auto w-full">
+            <!-- Hero Card -->
+            <div class="bg-slate-800/60 rounded-3xl border border-slate-700/60 p-6 sm:p-10 shadow-xl backdrop-blur relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                    <div class="w-16 h-16 rounded-2xl bg-slate-900/90 border border-slate-700/80 p-2.5 flex items-center justify-center shrink-0 shadow-lg">
+                        <svg viewBox="0 0 200 200" class="w-full h-full overflow-visible">
+                            <g stroke="#222222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="100,80 148,60 100,40 52,60" fill="#ffffff"/>
+                                <polygon points="52,60 100,80 100,140 52,120" fill="#2563eb"/>
+                                <polygon points="100,80 148,60 148,120 100,140" fill="#dc2626"/>
+                            </g>
+                            <g transform="rotate(-15, 120, 45)">
+                                <path d="M 85 45 L 98 12 C 115 10, 135 10, 142 12 L 155 45 C 135 52, 105 52, 85 45 Z" fill="#7f1d1d" stroke="#1c0505" stroke-width="2"/>
+                                <ellipse cx="120" cy="12" rx="22" ry="5" fill="#991b1b" stroke="#1c0505" stroke-width="2"/>
+                                <path d="M 120 12 Q 138 18 136 38" fill="none" stroke="#000000" stroke-width="2.5" stroke-linecap="round"/>
+                                <ellipse cx="136" cy="38" rx="2" ry="3" fill="#000000"/>
+                            </g>
+                        </svg>
                     </div>
-                    <span id="trainerStreak" class="text-xs font-bold font-mono px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Streak: 0</span>
+                    <div>
+                        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-2">
+                            <span>About Cubenji</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">
+                            Built by Cubers, for Cubers.
+                        </h1>
+                        <p class="text-sm sm:text-base text-slate-400 mt-2 leading-relaxed">
+                            Cubenji is a clean, fast, all-in-one speedcubing companion designed to help you time your solves, track multi-event averages, and master full CFOP Last Layer algorithms without distractions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Highlights Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-800/60 rounded-2xl border border-slate-700/60 p-6 space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="timer" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-100">Precision WCA Timer</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Millisecond-accurate timing with WCA-style scrambles across 2x2 through 5x5, Pyraminx, Skewb, Megaminx, and Clock, plus automatic Ao5, Ao12, and multi-session tracking.
+                    </p>
                 </div>
 
-                <div class="text-slate-400 text-sm font-medium">Identify the case pattern shown below:</div>
-
-                <!-- Case SVG Container -->
-                <div id="trainerDiagram" class="w-40 h-40 p-4 bg-slate-900 rounded-2xl border border-slate-700 flex items-center justify-center shadow-inner">
-                    <!-- SVG appended dynamically -->
+                <div class="bg-slate-800/60 rounded-2xl border border-slate-700/60 p-6 space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center">
+                        <i data-lucide="grid" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-100">Visual PLL Posters</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        All 21 Permutation of the Last Layer cases illustrated as high-clarity visual posters with quick full-screen lightbox inspection and one-click algorithm copying.
+                    </p>
                 </div>
 
-                <div id="trainerCaseName" class="text-2xl font-black text-slate-100 hidden">
-                    <!-- Revealed Name -->
+                <div class="bg-slate-800/60 rounded-2xl border border-slate-700/60 p-6 space-y-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-100">Complete 57 OLL Library</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        Every Orientation of the Last Layer case organized by shape category with top-down yellow orientation diagrams and fingertrick-friendly algorithms.
+                    </p>
                 </div>
+            </div>
 
-                <div id="trainerAlgBox" class="w-full bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-sm text-indigo-300 hidden break-words">
-                    <!-- Revealed Alg -->
+            <!-- Philosophy & Privacy Note -->
+            <div class="bg-slate-800/60 rounded-2xl border border-slate-700/60 p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                <div class="space-y-1.5">
+                    <h3 class="font-bold text-base sm:text-lg text-slate-100 flex items-center space-x-2">
+                        <i data-lucide="shield-check" class="w-5 h-5 text-indigo-400"></i>
+                        <span>Local-First & Zero Clutter</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl">
+                        No accounts, no ads, and no lag. Your sessions and solve times stay saved directly in your browser's local storage, with one-click JSON export whenever you want a backup.
+                    </p>
                 </div>
-
-                <!-- Controls -->
-                <div class="flex items-center space-x-3 w-full">
-                    <button id="btnReveal" onclick="revealTrainerAnswer()" class="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm rounded-xl transition-all shadow-lg shadow-indigo-600/30">
-                        Reveal Answer
-                    </button>
-                    <button id="btnNextQuiz" onclick="nextTrainerQuestion()" class="flex-1 py-3 bg-slate-700 hover:bg-slate-600 text-slate-100 font-bold text-sm rounded-xl transition-all hidden">
-                        Next Case <i data-lucide="arrow-right" class="w-4 h-4 inline ml-1"></i>
-                    </button>
-                </div>
+                <button onclick="switchTab('timer')" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-indigo-600/25 transition-all shrink-0 flex items-center space-x-2">
+                    <span>Start Solving</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
             </div>
         </section>
 
@@ -553,7 +602,7 @@
         let currentTab = 'timer';
         function switchTab(tab) {
             currentTab = tab;
-            ['timer', 'pll', 'oll', 'trainer'].forEach(t => {
+            ['timer', 'pll', 'oll', 'about'].forEach(t => {
                 const sec = document.getElementById(`section-${t}`);
                 const nav = document.getElementById(`nav-${t}`);
                 const mobNav = document.getElementById(`mob-nav-${t}`);
@@ -568,8 +617,6 @@
                     if (mobNav) mobNav.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1';
                 }
             });
-
-            if (tab === 'trainer') initTrainerQuestion();
         }
 
         // --- MULTI-SESSION STORAGE ENGINE ---
@@ -1384,58 +1431,6 @@
             modal.classList.remove('flex');
         }
 
-        function generateTopDownSVG(arrows = [], sides = null) {
-            let arrowPaths = '';
-            const cellStep = 18;
-            const offset = 22;
-
-            arrows.forEach(arr => {
-                const x1 = offset + arr.from[0] * cellStep;
-                const y1 = offset + arr.from[1] * cellStep;
-                const x2 = offset + arr.to[0] * cellStep;
-                const y2 = offset + arr.to[1] * cellStep;
-                arrowPaths += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff" stroke-width="3" stroke-linecap="round" marker-end="url(#arrowhead)"/>`;
-            });
-
-            let sideBars = '';
-            if (sides) {
-                sides.top.forEach((val, i) => {
-                    sideBars += `<rect x="${14 + i * 18}" y="8" width="16" height="4" rx="1" fill="${val}" />`;
-                });
-                sides.right.forEach((val, i) => {
-                    sideBars += `<rect x="68" y="${14 + i * 18}" width="4" height="16" rx="1" fill="${val}" />`;
-                });
-                sides.bottom.forEach((val, i) => {
-                    sideBars += `<rect x="${14 + i * 18}" y="68" width="16" height="4" rx="1" fill="${val}" />`;
-                });
-                sides.left.forEach((val, i) => {
-                    sideBars += `<rect x="8" y="${14 + i * 18}" width="4" height="16" rx="1" fill="${val}" />`;
-                });
-            }
-
-            return `
-                <svg viewBox="0 0 80 80" class="w-full h-full">
-                    <defs>
-                        <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
-                            <polygon points="0 0, 6 3, 0 6" fill="#ffffff" />
-                        </marker>
-                    </defs>
-                    <rect x="12" y="12" width="56" height="56" rx="4" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
-                    <rect x="14" y="14" width="16" height="16" rx="2" fill="#eab308" />
-                    <rect x="32" y="14" width="16" height="16" rx="2" fill="#eab308" />
-                    <rect x="50" y="14" width="16" height="16" rx="2" fill="#eab308" />
-                    <rect x="14" y="32" width="16" height="16" rx="2" fill="#eab308" />
-                    <rect x="32" y="32" width="16" height="16" rx="2" fill="#eab308" />
-                    <rect x="50" y="32" width="16" height="16" rx="2" fill="#eab308" />
-                    <rect x="14" y="50" width="16" height="16" rx="2" fill="#eab308" />
-                    <rect x="32" y="50" width="16" height="16" rx="2" fill="#eab308" />
-                    <rect x="50" y="50" width="16" height="16" rx="2" fill="#eab308" />
-                    ${sideBars}
-                    ${arrowPaths}
-                </svg>
-            `;
-        }
-
         function filterPll() {
             const query = document.getElementById('pllSearch').value.toLowerCase();
             const cards = document.getElementById('pllGrid').children;
@@ -1446,8 +1441,6 @@
         }
 
         // --- ALL 57 OLL CASES ---
-        // Cases 34-57: top-face stickers and four side strips aligned to published top-down case diagrams.
-        // yellowGrid: 9 elements (0=top-left ... 8=bottom-right); sides: top/right/bottom/left, clockwise.
         // yellowGrid: 9 elements (0=top-left ... 8=bottom-right)
         // sides: top [L->R], right [T->B], bottom [L->R], left [T->B]. Each diagram matches its listed algorithm.
         const ollData = [
@@ -1456,9 +1449,9 @@
             { id: 2, cat: "Dot", name: "OLL 2 (Zamboni)", alg: "F R U R' U' F' f R U R' U' f'", yellowGrid: [0,0,0,0,1,0,0,0,0], sides: { top:[0,1,1], right:[0,1,0], bottom:[0,1,1], left:[1,1,1] } },
             { id: 3, cat: "Dot", name: "OLL 3 (Anti-Mouse)", alg: "f R U R' U' f' U' F R U R' U' F'", yellowGrid: [0,0,0,0,1,0,0,0,1], sides: { top:[1,1,0], right:[1,1,0], bottom:[0,1,0], left:[0,1,1] } },
             { id: 4, cat: "Dot", name: "OLL 4 (Mouse)", alg: "f R U R' U' f' U F R U R' U' F'", yellowGrid: [0,0,1,0,1,0,0,0,0], sides: { top:[0,1,0], right:[0,1,1], bottom:[1,1,0], left:[1,1,0] } },
-            { id: 17, cat: "Dot", name: "OLL 17 (Slash / Diagonal)", alg: "R U R' U R' F R F' U2 R' F R F'", yellowGrid: [1,0,0,0,1,0,0,0,1], sides: { top:[0,1,1], right:[0,1,0], bottom:[0,1,0], left:[1,1,1] } },
+            { id: 17, cat: "Dot", name: "OLL 17 (Slash / Diagonal)", alg: "R U R' U R' F R F' U2 R' F R F'", yellowGrid: [1,0,0,0,1,0,0,0,1], sides: { top:[0,1,1], right:[0,1,0], bottom:[0,1,0], left:[0,1,1] } },
             { id: 18, cat: "Dot", name: "OLL 18 (Crown)", alg: "R U2 R2 F R F' U2 M' U R U' r'", yellowGrid: [0,0,1,0,1,0,0,0,1], sides: { top:[0,1,0], right:[0,1,0], bottom:[0,1,0], left:[1,1,1] } },
-            { id: 19, cat: "Dot", name: "OLL 19 (Bunny)", alg: "r' R U R U R' U' r R2 F R F'", yellowGrid: [1,0,1,0,1,0,0,0,0], sides: { top:[0,1,0], right:[0,1,1], bottom:[0,1,0], left:[1,1,1] } },
+            { id: 19, cat: "Dot", name: "OLL 19 (Bunny)", alg: "r' R U R U R' U' r R2 F R F'", yellowGrid: [1,0,1,0,1,0,0,0,0], sides: { top:[0,1,0], right:[0,1,1], bottom:[0,1,0], left:[0,1,1] } },
             { id: 20, cat: "Dot", name: "OLL 20 (X-Checkers)", alg: "r U R' U' M2 U R U' R' U' M'", yellowGrid: [1,0,1,0,1,0,1,0,1], sides: { top:[0,1,0], right:[0,1,0], bottom:[0,1,0], left:[0,1,0] } },
 
             // Square Shapes (OLL 5 - 6)
@@ -1617,51 +1610,6 @@
                 const matchCat = cat === 'ALL' || o.cat === cat;
                 cards[idx].style.display = (matchQuery && matchCat) ? 'flex' : 'none';
             });
-        }
-
-        let trainerType = 'pll';
-        let currentTrainerItem = null;
-        let trainerStreak = 0;
-
-        function setTrainerType(type) {
-            trainerType = type;
-            document.getElementById('trainer-type-pll').className = type === 'pll' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow' : 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300 hover:bg-slate-600';
-            document.getElementById('trainer-type-oll').className = type === 'oll' ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow' : 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 text-slate-300 hover:bg-slate-600';
-            initTrainerQuestion();
-        }
-
-        function initTrainerQuestion() {
-            const list = trainerType === 'pll' ? pllData : ollData;
-            currentTrainerItem = list[Math.floor(Math.random() * list.length)];
-
-            const diagramBox = document.getElementById('trainerDiagram');
-            if (trainerType === 'pll') {
-                diagramBox.innerHTML = generateTopDownSVG(currentTrainerItem.arrows, currentTrainerItem.sides);
-            } else {
-                diagramBox.innerHTML = generateOllSVG(currentTrainerItem.yellowGrid, currentTrainerItem.sides);
-            }
-
-            document.getElementById('trainerCaseName').innerText = currentTrainerItem.name;
-            document.getElementById('trainerCaseName').classList.add('hidden');
-            document.getElementById('trainerAlgBox').innerText = currentTrainerItem.alg;
-            document.getElementById('trainerAlgBox').classList.add('hidden');
-
-            document.getElementById('btnReveal').classList.remove('hidden');
-            document.getElementById('btnNextQuiz').classList.add('hidden');
-        }
-
-        function revealTrainerAnswer() {
-            document.getElementById('trainerCaseName').classList.remove('hidden');
-            document.getElementById('trainerAlgBox').classList.remove('hidden');
-            document.getElementById('btnReveal').classList.add('hidden');
-            document.getElementById('btnNextQuiz').classList.remove('hidden');
-
-            trainerStreak++;
-            document.getElementById('trainerStreak').innerText = `Streak: ${trainerStreak}`;
-        }
-
-        function nextTrainerQuestion() {
-            initTrainerQuestion();
         }
 
         // --- APPLICATION INITIALIZATION ---
