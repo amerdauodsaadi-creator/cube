@@ -115,13 +115,9 @@
                         <i data-lucide="timer" class="w-4 h-4"></i>
                         <span>Timer</span>
                     </button>
-                    <button onclick="switchTab('pll')" id="nav-pll" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
-                        <i data-lucide="grid" class="w-4 h-4"></i>
-                        <span>PLL (21)</span>
-                    </button>
-                    <button onclick="switchTab('oll')" id="nav-oll" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
-                        <i data-lucide="layers" class="w-4 h-4"></i>
-                        <span>OLL (57)</span>
+                    <button onclick="switchTab('algorithms')" id="nav-algorithms" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                        <i data-lucide="grid-2x2" class="w-4 h-4"></i>
+                        <span>Algorithms</span>
                     </button>
                     <button onclick="switchTab('about')" id="nav-about" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
                         <i data-lucide="info" class="w-4 h-4"></i>
@@ -146,11 +142,8 @@
             <button onclick="switchTab('timer')" id="mob-nav-timer" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap bg-indigo-600 text-white flex items-center justify-center space-x-1">
                 <i data-lucide="timer" class="w-3.5 h-3.5"></i><span>Timer</span>
             </button>
-            <button onclick="switchTab('pll')" id="mob-nav-pll" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
-                <i data-lucide="grid" class="w-3.5 h-3.5"></i><span>PLL</span>
-            </button>
-            <button onclick="switchTab('oll')" id="mob-nav-oll" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
-                <i data-lucide="layers" class="w-3.5 h-3.5"></i><span>OLL</span>
+            <button onclick="switchTab('algorithms')" id="mob-nav-algorithms" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
+                <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i><span>Algorithms</span>
             </button>
             <button onclick="switchTab('about')" id="mob-nav-about" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
                 <i data-lucide="info" class="w-3.5 h-3.5"></i><span>About Us</span>
@@ -296,10 +289,74 @@
             </div>
         </section>
 
+        <!-- ALGORITHMS HUB -->
+        <section id="section-algorithms" class="hidden flex-1 space-y-6">
+            <div class="bg-slate-800/60 rounded-2xl border border-slate-700/60 p-6 sm:p-8">
+                <div class="flex items-center space-x-3 mb-2">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-300">
+                        <i data-lucide="grid-2x2" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-100">Algorithms</h1>
+                        <p class="text-sm text-slate-400">Choose a CFOP stage to explore.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <button onclick="switchTab('oll')" class="min-h-[190px] sm:min-h-[230px] rounded-2xl border border-slate-700/70 bg-slate-800/60 hover:bg-slate-800 hover:border-indigo-500/60 p-6 text-left transition-all group flex flex-col justify-between">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center">
+                        <i data-lucide="layers" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-100 group-hover:text-indigo-300">OLL</h2>
+                        <p class="text-sm text-slate-400 mt-1">57 cases · Orientation of the Last Layer</p>
+                    </div>
+                    <span class="text-xs font-bold text-indigo-300 flex items-center gap-2">Open OLL <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                </button>
+
+                <button onclick="switchTab('pll')" class="min-h-[190px] sm:min-h-[230px] rounded-2xl border border-slate-700/70 bg-slate-800/60 hover:bg-slate-800 hover:border-indigo-500/60 p-6 text-left transition-all group flex flex-col justify-between">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center">
+                        <i data-lucide="grid" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-100 group-hover:text-indigo-300">PLL</h2>
+                        <p class="text-sm text-slate-400 mt-1">21 cases · Permutation of the Last Layer</p>
+                    </div>
+                    <span class="text-xs font-bold text-indigo-300 flex items-center gap-2">Open PLL <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                </button>
+
+                <div class="min-h-[190px] sm:min-h-[230px] rounded-2xl border border-slate-700/70 bg-slate-800/60 p-6 flex flex-col justify-between">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center">
+                        <i data-lucide="plus" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-100">Cross</h2>
+                        <p class="text-sm text-slate-400 mt-1">Cross algorithms and solutions</p>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-500">Coming soon</span>
+                </div>
+
+                <div class="min-h-[190px] sm:min-h-[230px] rounded-2xl border border-slate-700/70 bg-slate-800/60 p-6 flex flex-col justify-between">
+                    <div class="w-12 h-12 rounded-xl bg-violet-500/15 border border-violet-500/30 text-violet-300 flex items-center justify-center">
+                        <i data-lucide="blocks" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-slate-100">F2L</h2>
+                        <p class="text-sm text-slate-400 mt-1">First Two Layers algorithms and cases</p>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-500">Coming soon</span>
+                </div>
+            </div>
+        </section>
+
         <!-- PLL POSTER GALLERY SECTION -->
         <section id="section-pll" class="hidden space-y-6">
             <!-- Search & Info Header -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-slate-800/60 p-4 sm:p-6 rounded-2xl border border-slate-700/60">
+                <button onclick="switchTab('algorithms')" class="self-start px-3 py-2 rounded-lg bg-slate-900/80 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-2 border border-slate-700 transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Algorithms
+                </button>
                 <div>
                     <h2 class="text-2xl font-extrabold text-slate-100 flex items-center space-x-2">
                         <span>PLL Poster Gallery</span>
@@ -322,6 +379,9 @@
         <section id="section-oll" class="hidden space-y-6">
             <!-- Search & Filter Controls -->
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-slate-800/60 p-4 sm:p-6 rounded-2xl border border-slate-700/60">
+                <button onclick="switchTab('algorithms')" class="self-start px-3 py-2 rounded-lg bg-slate-900/80 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center gap-2 border border-slate-700 transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Algorithms
+                </button>
                 <div>
                     <h2 class="text-2xl font-extrabold text-slate-100 flex items-center space-x-2">
                         <span>Orientation of the Last Layer</span>
@@ -602,19 +662,25 @@
         let currentTab = 'timer';
         function switchTab(tab) {
             currentTab = tab;
-            ['timer', 'pll', 'oll', 'about'].forEach(t => {
+            const primaryTab = (tab === 'pll' || tab === 'oll') ? 'algorithms' : tab;
+            ['timer', 'algorithms', 'pll', 'oll', 'about'].forEach(t => {
                 const sec = document.getElementById(`section-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tab);
+            });
+
+            ['timer', 'algorithms', 'about'].forEach(t => {
                 const nav = document.getElementById(`nav-${t}`);
                 const mobNav = document.getElementById(`mob-nav-${t}`);
-
-                if (t === tab) {
-                    sec.classList.remove('hidden');
-                    nav.className = 'px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-indigo-600 text-white shadow';
-                    if (mobNav) mobNav.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap bg-indigo-600 text-white flex items-center justify-center space-x-1';
-                } else {
-                    sec.classList.add('hidden');
-                    nav.className = 'px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50';
-                    if (mobNav) mobNav.className = 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1';
+                const active = t === primaryTab;
+                if (nav) {
+                    nav.className = active
+                        ? 'px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 bg-indigo-600 text-white shadow'
+                        : 'px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50';
+                }
+                if (mobNav) {
+                    mobNav.className = active
+                        ? 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap bg-indigo-600 text-white flex items-center justify-center space-x-1'
+                        : 'flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1';
                 }
             });
         }
@@ -1626,3 +1692,4 @@
     </script>
 </body>
 </html>
+
