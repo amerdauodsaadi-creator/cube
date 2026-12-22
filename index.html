@@ -52,6 +52,43 @@
         .dark ::-webkit-scrollbar-thumb {
             background: rgba(75, 85, 99, 0.5);
         }
+
+        /* Interactive 3D cube */
+        .cube-face {
+            position: absolute;
+            inset: 0;
+            width: 180px;
+            height: 180px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            padding: 6px;
+            box-sizing: border-box;
+            background: #09090b;
+            border: 2px solid #09090b;
+            border-radius: 9px;
+            backface-visibility: hidden;
+        }
+        .cube-sticker {
+            border: 2px solid #111827;
+            border-radius: 7px;
+            min-width: 0;
+            min-height: 0;
+            cursor: crosshair;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.35);
+            transition: filter .12s, transform .12s;
+        }
+        .cube-sticker:hover { filter: brightness(1.18); transform: scale(.96); }
+        .cube-swatch {
+            display:flex; align-items:center; gap:7px; padding:9px 8px;
+            border:1px solid rgba(100,116,139,.45); border-radius:10px;
+            background:rgba(15,23,42,.7); color:#cbd5e1; font-size:12px;
+            font-weight:600; transition:border-color .15s, background .15s;
+        }
+        .cube-swatch:hover, .cube-swatch.active {
+            border-color:#22d3ee; background:rgba(8,145,178,.14);
+        }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col transition-colors duration-200" id="appBody">
@@ -119,6 +156,10 @@
                         <i data-lucide="grid-2x2" class="w-4 h-4"></i>
                         <span>Algorithms</span>
                     </button>
+                    <button onclick="switchTab('cube')" id="nav-cube" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                        <i data-lucide="box" class="w-4 h-4"></i>
+                        <span>Cube</span>
+                    </button>
                     <button onclick="switchTab('about')" id="nav-about" class="px-4 py-2 rounded-lg text-sm font-medium transition-all flex items-center space-x-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
                         <i data-lucide="info" class="w-4 h-4"></i>
                         <span>About Us</span>
@@ -144,6 +185,9 @@
             </button>
             <button onclick="switchTab('algorithms')" id="mob-nav-algorithms" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
                 <i data-lucide="grid-2x2" class="w-3.5 h-3.5"></i><span>Algorithms</span>
+            </button>
+            <button onclick="switchTab('cube')" id="mob-nav-cube" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
+                <i data-lucide="box" class="w-3.5 h-3.5"></i><span>Cube</span>
             </button>
             <button onclick="switchTab('about')" id="mob-nav-about" class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-400 flex items-center justify-center space-x-1">
                 <i data-lucide="info" class="w-3.5 h-3.5"></i><span>About Us</span>
@@ -421,6 +465,173 @@
             </div>
         </section>
 
+        <!-- INTERACTIVE CUBE SECTION -->
+        <section id="section-cube" class="hidden flex-1 space-y-6">
+            <div class="bg-slate-800/60 rounded-2xl border border-slate-700/60 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-300">
+                        <i data-lucide="box" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-slate-100">Cube Studio</h1>
+                        <p class="text-sm text-slate-400">Scramble, solve, run algorithms, and use full WCA notation.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="scrambleVirtualCube()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i> Scramble
+                    </button>
+                    <button onclick="undoCubeMove()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold border border-slate-600 flex items-center gap-1.5 transition-all">
+                        <i data-lucide="undo-2" class="w-4 h-4"></i> Undo
+                    </button>
+                    <button onclick="resetCubeColors()" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 text-xs font-bold border border-emerald-500/30 flex items-center gap-1.5 transition-all">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i> Reset Solved
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.85fr)] gap-5">
+                <!-- Left: 3D Cube Stage & Move Pad -->
+                <div class="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-4 sm:p-6 flex flex-col space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-bold text-slate-100">3D Virtual Cube</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Drag to orbit · Press keys (R, U, F, M, S, etc.) or click moves below</p>
+                        </div>
+                        <span id="cubeSolvedBadge" class="text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-3 py-1">Solved</span>
+                    </div>
+
+                    <div id="cubeStage" class="relative mx-auto w-full max-w-[420px] h-[300px] sm:h-[340px] rounded-2xl bg-slate-950/60 border border-slate-700/50 overflow-hidden flex items-center justify-center cursor-grab active:cursor-grabbing touch-none" aria-label="Draggable 3D Rubik's cube">
+                        <div id="cubeScene" class="relative" style="width:180px;height:180px;perspective:850px;perspective-origin:50% 50%;">
+                            <div id="cube3d" style="width:180px;height:180px;position:absolute;transform-style:preserve-3d;transform:rotateX(-25deg) rotateY(-35deg);">
+                                <div class="cube-face" data-face="front" style="transform:translateZ(90px)"></div>
+                                <div class="cube-face" data-face="back" style="transform:rotateY(180deg) translateZ(90px)"></div>
+                                <div class="cube-face" data-face="right" style="transform:rotateY(90deg) translateZ(90px)"></div>
+                                <div class="cube-face" data-face="left" style="transform:rotateY(-90deg) translateZ(90px)"></div>
+                                <div class="cube-face" data-face="top" style="transform:rotateX(90deg) translateZ(90px)"></div>
+                                <div class="cube-face" data-face="bottom" style="transform:rotateX(-90deg) translateZ(90px)"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Camera View Buttons -->
+                    <div class="flex flex-wrap justify-center gap-2">
+                        <button onclick="rotateCubeView(-25,0)" class="px-3 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-xs font-semibold text-slate-200 border border-slate-600"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 inline mr-1"></i>Turn left</button>
+                        <button onclick="rotateCubeView(25,0)" class="px-3 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-xs font-semibold text-slate-200 border border-slate-600"><i data-lucide="rotate-cw" class="w-3.5 h-3.5 inline mr-1"></i>Turn right</button>
+                        <button onclick="resetCubeView()" class="px-3 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-xs font-semibold text-slate-200 border border-slate-600"><i data-lucide="refresh-ccw" class="w-3.5 h-3.5 inline mr-1"></i>Reset view</button>
+                    </div>
+
+                    <!-- Move Pad -->
+                    <div class="space-y-3 pt-2 border-t border-slate-700/60">
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Outer Faces</p>
+                            <div class="grid grid-cols-6 gap-1.5 font-mono text-xs font-bold">
+                                <button onclick="applyMove('U')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">U</button>
+                                <button onclick="applyMove(&quot;U'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">U'</button>
+                                <button onclick="applyMove('D')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">D</button>
+                                <button onclick="applyMove(&quot;D'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">D'</button>
+                                <button onclick="applyMove('R')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">R</button>
+                                <button onclick="applyMove(&quot;R'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">R'</button>
+                                <button onclick="applyMove('L')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">L</button>
+                                <button onclick="applyMove(&quot;L'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">L'</button>
+                                <button onclick="applyMove('F')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">F</button>
+                                <button onclick="applyMove(&quot;F'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">F'</button>
+                                <button onclick="applyMove('B')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">B</button>
+                                <button onclick="applyMove(&quot;B'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 border border-slate-700 text-slate-100">B'</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Wide Moves (r, l, u, d, f, b)</p>
+                            <div class="grid grid-cols-6 gap-1.5 font-mono text-xs font-bold">
+                                <button onclick="applyMove('r')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">r</button>
+                                <button onclick="applyMove(&quot;r'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">r'</button>
+                                <button onclick="applyMove('l')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">l</button>
+                                <button onclick="applyMove(&quot;l'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">l'</button>
+                                <button onclick="applyMove('u')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">u</button>
+                                <button onclick="applyMove(&quot;u'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">u'</button>
+                                <button onclick="applyMove('d')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">d</button>
+                                <button onclick="applyMove(&quot;d'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">d'</button>
+                                <button onclick="applyMove('f')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">f</button>
+                                <button onclick="applyMove(&quot;f'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">f'</button>
+                                <button onclick="applyMove('b')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">b</button>
+                                <button onclick="applyMove(&quot;b'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-cyan-600 border border-slate-700 text-cyan-200">b'</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Slices (M, E, S) & Rotations (x, y, z)</p>
+                            <div class="grid grid-cols-6 gap-1.5 font-mono text-xs font-bold">
+                                <button onclick="applyMove('M')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-amber-600 border border-slate-700 text-amber-200">M</button>
+                                <button onclick="applyMove(&quot;M'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-amber-600 border border-slate-700 text-amber-200">M'</button>
+                                <button onclick="applyMove('E')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-amber-600 border border-slate-700 text-amber-200">E</button>
+                                <button onclick="applyMove(&quot;E'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-amber-600 border border-slate-700 text-amber-200">E'</button>
+                                <button onclick="applyMove('S')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-amber-600 border border-slate-700 text-amber-200">S</button>
+                                <button onclick="applyMove(&quot;S'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-amber-600 border border-slate-700 text-amber-200">S'</button>
+                                <button onclick="applyMove('x')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600 border border-slate-700 text-violet-200">x</button>
+                                <button onclick="applyMove(&quot;x'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600 border border-slate-700 text-violet-200">x'</button>
+                                <button onclick="applyMove('y')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600 border border-slate-700 text-violet-200">y</button>
+                                <button onclick="applyMove(&quot;y'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600 border border-slate-700 text-violet-200">y'</button>
+                                <button onclick="applyMove('z')" class="py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600 border border-slate-700 text-violet-200">z</button>
+                                <button onclick="applyMove(&quot;z'&quot;)" class="py-1.5 rounded-lg bg-slate-900 hover:bg-violet-600 border border-slate-700 text-violet-200">z'</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Algorithm Runner, History & Color Painter -->
+                <div class="rounded-2xl border border-slate-700/60 bg-slate-800/50 p-4 sm:p-6 space-y-5">
+                    <!-- Algorithm Runner -->
+                    <div class="space-y-2.5">
+                        <h2 class="font-bold text-slate-100 flex items-center gap-2">
+                            <i data-lucide="play" class="w-4 h-4 text-indigo-400"></i>
+                            Run Algorithm
+                        </h2>
+                        <textarea id="cubeAlgInput" rows="2" placeholder="e.g. R U R' U' R' F R2 U' R' U' R U R' F'" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-indigo-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 select-text"></textarea>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="runCubeAlgInput(false)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors">Run Alg</button>
+                            <button onclick="runCubeAlgInput(true)" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-bold border border-slate-600 transition-colors">Run Inverse</button>
+                        </div>
+                        <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Move History</span>
+                                <span id="cubeMoveCount" class="text-[10px] font-mono text-slate-500">0 moves</span>
+                            </div>
+                            <div id="cubeMoveHistory" class="font-mono text-xs text-slate-300 min-h-[20px] max-h-16 overflow-y-auto break-words">None yet</div>
+                        </div>
+                    </div>
+
+                    <!-- Color Wheel Painter -->
+                    <div class="space-y-3 pt-4 border-t border-slate-700/60">
+                        <div>
+                            <h2 class="font-bold text-slate-100">Sticker Painter</h2>
+                            <p class="text-xs text-slate-400 mt-0.5">Optional: tap any sticker to repaint it.</p>
+                        </div>
+                        <div class="flex items-center gap-3 bg-slate-900/70 rounded-xl border border-slate-700 p-3">
+                            <input id="cubeColorPicker" type="color" value="#ffffff" aria-label="Choose sticker color" class="w-10 h-10 rounded-lg bg-transparent cursor-pointer border-0">
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-slate-100">Custom color</p>
+                                <p id="cubeColorHex" class="font-mono text-[11px] text-slate-400">#FFFFFF</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5" id="cubePalette">
+                            <button onclick="setCubePaint('#ffffff')" class="cube-swatch" data-color="#ffffff"><span class="w-4 h-4 rounded border border-slate-500" style="background:#ffffff"></span>White</button>
+                            <button onclick="setCubePaint('#facc15')" class="cube-swatch" data-color="#facc15"><span class="w-4 h-4 rounded border border-slate-500" style="background:#facc15"></span>Yellow</button>
+                            <button onclick="setCubePaint('#dc2626')" class="cube-swatch" data-color="#dc2626"><span class="w-4 h-4 rounded border border-slate-500" style="background:#dc2626"></span>Red</button>
+                            <button onclick="setCubePaint('#f97316')" class="cube-swatch" data-color="#f97316"><span class="w-4 h-4 rounded border border-slate-500" style="background:#f97316"></span>Orange</button>
+                            <button onclick="setCubePaint('#16a34a')" class="cube-swatch" data-color="#16a34a"><span class="w-4 h-4 rounded border border-slate-500" style="background:#16a34a"></span>Green</button>
+                            <button onclick="setCubePaint('#2563eb')" class="cube-swatch" data-color="#2563eb"><span class="w-4 h-4 rounded border border-slate-500" style="background:#2563eb"></span>Blue</button>
+                        </div>
+                        <select id="cubePaintMode" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-cyan-500">
+                            <option value="sticker">Paint one sticker</option>
+                            <option value="face">Paint entire face</option>
+                        </select>
+                        <p id="cubePaintStatus" class="text-[11px] text-slate-400" aria-live="polite">Tip: hold <kbd class="px-1 bg-slate-700 rounded">Shift</kbd> while pressing a move key for prime (e.g. Shift+R = R').</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- ABOUT US SECTION -->
         <section id="section-about" class="hidden flex-1 flex flex-col space-y-6 max-w-4xl mx-auto w-full">
             <!-- Hero Card -->
@@ -663,12 +874,12 @@
         function switchTab(tab) {
             currentTab = tab;
             const primaryTab = (tab === 'pll' || tab === 'oll') ? 'algorithms' : tab;
-            ['timer', 'algorithms', 'pll', 'oll', 'about'].forEach(t => {
+            ['timer', 'algorithms', 'pll', 'oll', 'cube', 'about'].forEach(t => {
                 const sec = document.getElementById(`section-${t}`);
                 if (sec) sec.classList.toggle('hidden', t !== tab);
             });
 
-            ['timer', 'algorithms', 'about'].forEach(t => {
+            ['timer', 'algorithms', 'cube', 'about'].forEach(t => {
                 const nav = document.getElementById(`nav-${t}`);
                 const mobNav = document.getElementById(`mob-nav-${t}`);
                 const active = t === primaryTab;
@@ -694,7 +905,6 @@
             if (savedSessions && Array.isArray(savedSessions) && savedSessions.length > 0) {
                 sessions = savedSessions;
             } else {
-                // Migrate legacy single-session solves into default "3x3" session
                 const legacySolves = JSON.parse(localStorage.getItem('cubenji_solves') || localStorage.getItem('speedcube_solves') || '[]');
                 sessions = [
                     {
@@ -967,7 +1177,6 @@
         }
 
         // --- TIMER STATE ENGINE ---
-        // States: 'idle', 'holding', 'ready', 'running'
         let timerState = 'idle';
         let holdStart = 0;
         let holdInterval = null;
@@ -1014,7 +1223,6 @@
                 closeNewSessionModal();
                 return;
             }
-            // Do not hijack spacebar while typing in any input/select
             const tag = document.activeElement ? document.activeElement.tagName : '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 
@@ -1091,14 +1299,13 @@
             setVisualState('idle');
             playBeep(1000, 'sine', 0.1);
 
-            // Save Solve into Active Session
             const active = getActiveSession();
             const newSolve = {
                 id: Date.now(),
                 time: elapsedTime,
                 rawTime: elapsedTime,
                 scramble: currentScramble,
-                penalty: 'none', // 'none', '+2', 'dnf'
+                penalty: 'none',
                 date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             };
             active.solves.unshift(newSolve);
@@ -1106,7 +1313,6 @@
             generateScramble();
         }
 
-        // Touch event handlers for mobile devices
         timerContainer.addEventListener('touchstart', (e) => {
             if (e.target.closest('#lastSolveQuickActions')) return;
             e.preventDefault();
@@ -1194,7 +1400,6 @@
         function updateStatsAndHistory() {
             const solves = getActiveSession().solves;
 
-            // Update Stats Display
             document.getElementById('statCount').innerText = solves.length;
 
             const validSolves = solves.filter(s => s.penalty !== 'dnf').map(s => s.penalty === '+2' ? s.rawTime + 2000 : s.rawTime);
@@ -1212,7 +1417,6 @@
             document.getElementById('statAo5').innerText = calculateAverage(5);
             document.getElementById('statAo12').innerText = calculateAverage(12);
 
-            // Render History Table
             const tbody = document.getElementById('historyTableBody');
             tbody.innerHTML = '';
 
@@ -1254,7 +1458,6 @@
             if (dnfCount > 1) return 'DNF';
 
             times.sort((a, b) => a - b);
-            // Drop best and worst
             const trimmed = times.slice(1, n - 1);
             const sum = trimmed.reduce((a, b) => a + b, 0);
             return formatTime(sum / (n - 2));
@@ -1301,8 +1504,6 @@
             downloadAnchor.remove();
         }
 
-        // Color definitions for standard 3x3 sides:
-        // G = Green, R = Red, B = Blue, O = Orange, Y = Yellow
         const C = {
             G: '#22c55e',
             R: '#ef4444',
@@ -1311,7 +1512,7 @@
             Y: '#eab308'
         };
 
-        // --- PLL POSTER GALLERY DATA (Alphabetically Sorted) ---
+        // --- PLL POSTER GALLERY DATA ---
         const pllData = [
             {
                 name: "E perm",
@@ -1389,67 +1590,77 @@
                 alg: "R' U R U' R' F' U' F R U R' F R' F' R U' R",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "Ra perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795987081258/Ra%20perm.png",
                 alg: "R U' R' U' R U R D R' U' R D' R' U2 R'",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "Rb perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795987092840/Rb%20perm.png",
                 alg: "R' U2 R U2 R' F R U R' U' R' F' R2 U'",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "Aa perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795986719733/Aa%20perm.png",
                 alg: "y R' F R' B2 R F' R' B2 R2",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "Ab perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795986843967/Ab%20perm.png",
                 alg: "L F' L B2 L' F L B2 L2",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "T perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795987131573/T%20perm.png",
                 alg: "R U R' U' R' F R2 U' R' U' R U R' F'",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "Ua perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795987145301/Ua%20perm.png",
                 alg: "M2 U M' U2 M U M2",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "Ub perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795987157460/Ub%20perm.png",
                 alg: "M2 U' M' U2 M U' M2",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "V perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795987173027/V%20perm.png",
                 alg: "R' U R' U' R D' R' D R' U D' R2 U' R2 D R2",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "Y perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795987185460/Y%20perm.png",
                 alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },{
+            },
+            {
                 name: "Z perm",
                 image: "https://uploads.onecompiler.io/4428dypdk/1795987197945/Z%20perm.png",
                 alg: "M2 U M2 U M' U2 M2 U2 M' U2",
                 arrows: [{from:[2,0], to:[2,2]}, {from:[2,1], to:[2,2]}],
                 sides: { top: [C.B, C.B, C.O], right: [C.R, C.R, C.G], bottom: [C.G, C.G, C.R], left: [C.O, C.O, C.B] }
-            },
+            }
         ].sort((a, b) => a.name.localeCompare(b.name));
 
         function renderPllGrid() {
@@ -1507,10 +1718,7 @@
         }
 
         // --- ALL 57 OLL CASES ---
-        // yellowGrid: 9 elements (0=top-left ... 8=bottom-right)
-        // sides: top [L->R], right [T->B], bottom [L->R], left [T->B]. Each diagram matches its listed algorithm.
         const ollData = [
-            // Dot Cases (OLL 1 - 4, 17 - 20)
             { id: 1, cat: "Dot", name: "OLL 1 (Runway)", alg: "R U2 R2 F R F' U2 R' F R F'", yellowGrid: [0,0,0,0,1,0,0,0,0], sides: { top:[0,1,0], right:[1,1,1], bottom:[0,1,0], left:[1,1,1] } },
             { id: 2, cat: "Dot", name: "OLL 2 (Zamboni)", alg: "F R U R' U' F' f R U R' U' f'", yellowGrid: [0,0,0,0,1,0,0,0,0], sides: { top:[0,1,1], right:[0,1,0], bottom:[0,1,1], left:[1,1,1] } },
             { id: 3, cat: "Dot", name: "OLL 3 (Anti-Mouse)", alg: "f R U R' U' f' U' F R U R' U' F'", yellowGrid: [0,0,0,0,1,0,0,0,1], sides: { top:[1,1,0], right:[1,1,0], bottom:[0,1,0], left:[0,1,1] } },
@@ -1519,30 +1727,20 @@
             { id: 18, cat: "Dot", name: "OLL 18 (Crown)", alg: "R U2 R2 F R F' U2 M' U R U' r'", yellowGrid: [0,0,1,0,1,0,0,0,1], sides: { top:[0,1,0], right:[0,1,0], bottom:[0,1,0], left:[1,1,1] } },
             { id: 19, cat: "Dot", name: "OLL 19 (Bunny)", alg: "r' R U R U R' U' r R2 F R F'", yellowGrid: [1,0,1,0,1,0,0,0,0], sides: { top:[0,1,0], right:[0,1,1], bottom:[0,1,0], left:[0,1,1] } },
             { id: 20, cat: "Dot", name: "OLL 20 (X-Checkers)", alg: "r U R' U' M2 U R U' R' U' M'", yellowGrid: [1,0,1,0,1,0,1,0,1], sides: { top:[0,1,0], right:[0,1,0], bottom:[0,1,0], left:[0,1,0] } },
-
-            // Square Shapes (OLL 5 - 6)
             { id: 5, cat: "Square", name: "OLL 5 (Right Back Square)", alg: "r' U2 R U R' U r", yellowGrid: [0,0,0,0,1,1,0,1,1], sides: { top:[1,1,0], right:[1,0,0], bottom:[0,0,0], left:[0,1,1] } },
             { id: 6, cat: "Square", name: "OLL 6 (Right Front Square)", alg: "r U2 R' U' R U' r'", yellowGrid: [0,1,1,0,1,1,0,0,0], sides: { top:[0,0,0], right:[0,0,1], bottom:[1,1,0], left:[1,1,0] } },
-
-            // Small Lightning Bolts (OLL 7 - 8, 11 - 12)
             { id: 7, cat: "Small Lightning", name: "OLL 7 (Wide Sune)", alg: "r U R' U R U2 r'", yellowGrid: [0,1,0,1,1,0,1,0,0], sides: { top:[1,0,0], right:[1,1,0], bottom:[0,1,1], left:[0,0,0] } },
             { id: 8, cat: "Small Lightning", name: "OLL 8 (Left Wide Sune)", alg: "r' U' R U' R' U2 r", yellowGrid: [1,0,0,1,1,0,0,1,0], sides: { top:[0,1,1], right:[0,1,1], bottom:[1,0,0], left:[0,0,0] } },
             { id: 11, cat: "Small Lightning", name: "OLL 11 (Downstairs)", alg: "r' R2 U R' U R U2 R' U M'", yellowGrid: [0,0,0,0,1,1,1,1,0], sides: { top:[1,1,0], right:[1,0,0], bottom:[0,0,1], left:[0,1,0] } },
             { id: 12, cat: "Small Lightning", name: "OLL 12 (Upstairs)", alg: "M' R' U' R U' R' U2 R U' M", yellowGrid: [1,1,0,0,1,1,0,0,0], sides: { top:[0,0,1], right:[0,0,1], bottom:[1,1,0], left:[0,1,0] } },
-
-            // Fish Shapes (OLL 9 - 10, 35, 37)
             { id: 9, cat: "Fish", name: "OLL 9 (Kite)", alg: "R U R' U' R' F R2 U R' U' F'", yellowGrid: [0,1,0,1,1,0,0,0,1], sides: { top:[0,0,1], right:[0,1,0], bottom:[1,1,0], left:[1,0,0] } },
             { id: 10, cat: "Fish", name: "OLL 10 (Anti-Kite)", alg: "R U R' U R' F R F' R U2 R'", yellowGrid: [0,0,1,1,1,0,0,1,0], sides: { top:[1,1,0], right:[0,1,0], bottom:[0,0,1], left:[0,0,1] } },
             { id: 35, cat: "Fish", name: "OLL 35 (Fish Salad)", alg: "R U2 R2 F R F' R U2 R'", yellowGrid: [1,0,0,0,1,1,0,1,1], sides: { top:[0,1,0], right:[1,0,0], bottom:[1,0,0], left:[0,1,0] } },
             { id: 37, cat: "Fish", name: "OLL 37 (Mounted Fish)", alg: "F R' F' R U R U' R'", yellowGrid: [1,1,0,1,1,0,0,0,1], sides: { top:[0,0,0], right:[1,1,0], bottom:[1,1,0], left:[0,0,0] } },
-
-            // Knight Moves (OLL 13 - 16)
             { id: 13, cat: "Knight", name: "OLL 13 (Gun)", alg: "F U R U' R2 F' R U R U' R'", yellowGrid: [0,0,0,1,1,1,1,0,0], sides: { top:[1,1,0], right:[1,0,0], bottom:[0,1,1], left:[0,0,0] } },
             { id: 14, cat: "Knight", name: "OLL 14 (Anti-Gun)", alg: "R' F R U R' F' R F U' F'", yellowGrid: [0,0,0,1,1,1,0,0,1], sides: { top:[0,1,1], right:[0,0,0], bottom:[1,1,0], left:[1,0,0] } },
             { id: 15, cat: "Knight", name: "OLL 15 (Squeegee)", alg: "r' U' r R' U' R U r' U r", yellowGrid: [0,0,0,1,1,1,0,0,1], sides: { top:[1,1,0], right:[1,0,0], bottom:[0,1,0], left:[0,0,1] } },
             { id: 16, cat: "Knight", name: "OLL 16 (Anti-Squeegee)", alg: "r U r' R U R' U' r U' r'", yellowGrid: [0,0,1,1,1,1,0,0,0], sides: { top:[0,1,0], right:[0,0,1], bottom:[1,1,0], left:[1,0,0] } },
-
-            // Cross / Edges Oriented (OLL 21 - 27)
             { id: 21, cat: "Cross", name: "OLL 21 (H / Double Sune)", alg: "R U2 R' U' R U R' U' R U' R'", yellowGrid: [0,1,0,1,1,1,0,1,0], sides: { top:[1,0,1], right:[0,0,0], bottom:[1,0,1], left:[0,0,0] } },
             { id: 22, cat: "Cross", name: "OLL 22 (Pi / Wheel)", alg: "R U2 R2 U' R2 U' R2 U2 R", yellowGrid: [0,1,0,1,1,1,0,1,0], sides: { top:[0,0,1], right:[0,0,0], bottom:[0,0,1], left:[1,0,1] } },
             { id: 23, cat: "Cross", name: "OLL 23 (Headlights)", alg: "R2 D' R U2 R' D R U2 R", yellowGrid: [0,1,0,1,1,1,1,1,1], sides: { top:[1,0,1], right:[0,0,0], bottom:[0,0,0], left:[0,0,0] } },
@@ -1550,48 +1748,30 @@
             { id: 25, cat: "Cross", name: "OLL 25 (Bowtie)", alg: "F' r U R' U' r' F R", yellowGrid: [0,1,1,1,1,1,1,1,0], sides: { top:[0,0,0], right:[0,0,0], bottom:[0,0,1], left:[1,0,0] } },
             { id: 26, cat: "Cross", name: "OLL 26 (Anti-Sune)", alg: "R U2 R' U' R U' R'", yellowGrid: [0,1,1,1,1,1,0,1,0], sides: { top:[0,0,0], right:[0,0,1], bottom:[1,0,0], left:[1,0,0] } },
             { id: 27, cat: "Cross", name: "OLL 27 (Sune)", alg: "R U R' U R U2 R'", yellowGrid: [0,1,0,1,1,1,1,1,0], sides: { top:[1,0,0], right:[1,0,0], bottom:[0,0,1], left:[0,0,0] } },
-
-            // Corners Oriented (OLL 28, 57)
             { id: 28, cat: "Corners Solved", name: "OLL 28 (Stealth)", alg: "r U R' U' M U R U' R'", yellowGrid: [1,1,1,1,1,0,1,0,1], sides: { top:[0,0,0], right:[0,1,0], bottom:[0,1,0], left:[0,0,0] } },
             { id: 57, cat: "Corners Solved", name: "OLL 57 (Mummy / H-Edges)", alg: "R U R' U' M' U R U' r'", yellowGrid: [1,0,1,1,1,1,1,0,1], sides: { top:[0,1,0], right:[0,0,0], bottom:[0,1,0], left:[0,0,0] } },
-
-            // Awkward Shapes (OLL 29 - 30, 41 - 42)
             { id: 29, cat: "Awkward", name: "OLL 29 (Spotted Chameleon)", alg: "R U R' U' R U' R' F' U' F R U R'", yellowGrid: [0,1,1,1,1,0,0,0,1], sides: { top:[1,0,0], right:[0,1,0], bottom:[1,1,0], left:[0,0,0] } },
             { id: 30, cat: "Awkward", name: "OLL 30 (Anti-Spotted Chameleon)", alg: "F U R U2 R' U' R U2 R' U' F'", yellowGrid: [0,1,0,1,1,0,1,0,1], sides: { top:[0,0,0], right:[1,1,0], bottom:[0,1,0], left:[1,0,0] } },
             { id: 41, cat: "Awkward", name: "OLL 41 (Dalmatian)", alg: "R U R' U R U2 R' F R U R' U' F'", yellowGrid: [0,1,0,1,1,0,1,0,1], sides: { top:[1,0,1], right:[0,1,0], bottom:[0,1,0], left:[0,0,0] } },
             { id: 42, cat: "Awkward", name: "OLL 42 (Anti-Dalmatian)", alg: "R' U' R U' R' U2 R F R U R' U' F'", yellowGrid: [1,0,1,1,1,0,0,1,0], sides: { top:[0,1,0], right:[0,1,0], bottom:[1,0,1], left:[0,0,0] } },
-
-            // P-Shapes (OLL 31 - 32, 43 - 44)
             { id: 31, cat: "P-Shape", name: "OLL 31 (Couch)", alg: "R' U' F U R U' R' F' R", yellowGrid: [0,1,1,0,1,1,0,0,1], sides: { top:[1,0,0], right:[0,0,0], bottom:[1,1,0], left:[0,1,0] } },
             { id: 32, cat: "P-Shape", name: "OLL 32 (Anti-Couch)", alg: "S R U R' U' R' F R f'", yellowGrid: [0,0,1,0,1,1,0,1,1], sides: { top:[1,1,0], right:[0,0,0], bottom:[1,0,0], left:[0,1,0] } },
             { id: 43, cat: "P-Shape", name: "OLL 43 (Anti-P)", alg: "f' L' U' L U f", yellowGrid: [1,0,0,1,1,0,1,1,0], sides: { top:[0,1,0], right:[1,1,1], bottom:[0,0,0], left:[0,0,0] } },
             { id: 44, cat: "P-Shape", name: "OLL 44 (P-Shape)", alg: "f R U R' U' f'", yellowGrid: [0,0,1,0,1,1,0,1,1], sides: { top:[0,1,0], right:[0,0,0], bottom:[0,0,0], left:[1,1,1] } },
-
-            // T-Shapes (OLL 33, 45)
             { id: 33, cat: "T-Shape", name: "OLL 33 (T-Tie / Key)", alg: "R U R' U' R' F R F'", yellowGrid: [0,0,1,1,1,1,0,0,1], sides: { top:[1,1,0], right:[0,0,0], bottom:[1,1,0], left:[0,0,0] } },
             { id: 45, cat: "T-Shape", name: "OLL 45 (Suit Up)", alg: "F R U R' U' F'", yellowGrid: [0,0,1,1,1,1,0,0,1], sides: { top:[0,1,0], right:[0,0,0], bottom:[0,1,0], left:[1,0,1] } },
-
-            // C-Shapes (OLL 34, 46)
             { id: 34, cat: "C-Shape", name: "OLL 34 (City)", alg: "R U R2 U' R' F R U R U' F'", yellowGrid: [0,0,0,1,1,1,1,0,1], sides: { top:[0,1,0], right:[1,0,0], bottom:[0,1,0], left:[1,0,0] } },
             { id: 46, cat: "C-Shape", name: "OLL 46 (Seein' Double)", alg: "R' U' R' F R F' U R", yellowGrid: [1,1,0,0,1,0,1,1,0], sides: { top:[0,0,0], right:[1,1,1], bottom:[0,0,0], left:[0,1,0] } },
-
-            // W-Shapes (OLL 36, 38)
             { id: 36, cat: "W-Shape", name: "OLL 36 (Sea-Mew)", alg: "L' U' L U' L' U L U L F' L' F", yellowGrid: [1,1,0,0,1,1,0,0,1], sides: { top:[0,0,1], right:[0,0,0], bottom:[0,1,0], left:[0,1,1] } },
             { id: 38, cat: "W-Shape", name: "OLL 38 (Mario)", alg: "R U R' U R U' R' U' R' F R F'", yellowGrid: [0,1,1,1,1,0,1,0,0], sides: { top:[1,0,0], right:[0,1,1], bottom:[0,1,0], left:[0,0,0] } },
-
-            // Big Lightning Bolts (OLL 39 - 40)
             { id: 39, cat: "Big Lightning", name: "OLL 39 (Fung)", alg: "L F' L' U' L U F U' L'", yellowGrid: [0,0,1,1,1,1,1,0,0], sides: { top:[1,1,0], right:[0,0,1], bottom:[0,1,0], left:[0,0,0] } },
             { id: 40, cat: "Big Lightning", name: "OLL 40 (Anti-Fung)", alg: "R' F R U R' U' F' U R", yellowGrid: [1,0,0,1,1,1,0,0,1], sides: { top:[0,1,1], right:[0,0,0], bottom:[0,1,0], left:[0,0,1] } },
-
-            // L-Shapes / Small L (OLL 47 - 50, 53 - 54)
             { id: 47, cat: "L-Shape", name: "OLL 47 (Anti-Breakneck)", alg: "F' L' U' L U L' U' L U F", yellowGrid: [0,1,0,0,1,1,0,0,0], sides: { top:[1,0,0], right:[1,0,1], bottom:[1,1,0], left:[0,1,0] } },
             { id: 48, cat: "L-Shape", name: "OLL 48 (Breakneck)", alg: "F R U R' U' R U R' U' F'", yellowGrid: [0,1,0,1,1,0,0,0,0], sides: { top:[0,0,1], right:[0,1,0], bottom:[0,1,1], left:[1,0,1] } },
             { id: 49, cat: "L-Shape", name: "OLL 49 (Right Back Squeezy)", alg: "r U' r2 U r2 U r2 U' r", yellowGrid: [0,1,0,0,1,1,0,0,0], sides: { top:[0,0,1], right:[0,0,0], bottom:[0,1,1], left:[1,1,1] } },
             { id: 50, cat: "L-Shape", name: "OLL 50 (Right Front Squeezy)", alg: "r' U r2 U' r2 U' r2 U r'", yellowGrid: [0,0,0,0,1,1,0,1,0], sides: { top:[0,1,1], right:[0,0,0], bottom:[0,0,1], left:[1,1,1] } },
             { id: 53, cat: "L-Shape", name: "OLL 53 (Frying Pan)", alg: "r' U2 R U R' U' R U R' U r", yellowGrid: [0,0,0,1,1,0,0,1,0], sides: { top:[1,1,1], right:[0,1,0], bottom:[1,0,1], left:[0,0,0] } },
             { id: 54, cat: "L-Shape", name: "OLL 54 (Anti-Frying Pan)", alg: "r U2 R' U' R U R' U' R U' r'", yellowGrid: [0,1,0,1,1,0,0,0,0], sides: { top:[1,0,1], right:[0,1,0], bottom:[1,1,1], left:[0,0,0] } },
-
-            // I-Shapes / Lines (OLL 51 - 52, 55 - 56)
             { id: 51, cat: "I-Shape", name: "OLL 51 (Bottlecap)", alg: "f R U R' U' R U R' U' f'", yellowGrid: [0,0,0,1,1,1,0,0,0], sides: { top:[0,1,1], right:[0,0,0], bottom:[0,1,1], left:[1,0,1] } },
             { id: 52, cat: "I-Shape", name: "OLL 52 (Rice Cooker)", alg: "R' F' U' F U' R U R' U R", yellowGrid: [0,1,0,0,1,0,0,1,0], sides: { top:[0,0,1], right:[0,1,0], bottom:[0,0,1], left:[1,1,1] } },
             { id: 55, cat: "I-Shape", name: "OLL 55 (Highway)", alg: "R' F R U R U' R2 F' R2 U' R' U R U R'", yellowGrid: [0,0,0,1,1,1,0,0,0], sides: { top:[1,1,1], right:[0,0,0], bottom:[1,1,1], left:[0,0,0] } },
@@ -1678,6 +1858,379 @@
             });
         }
 
+        // --- INTERACTIVE 3D CUBE STUDIO (Full 3x3 Move Engine) ---
+        const cubeFaceDefaults = {
+            front: '#16a34a', back: '#2563eb',
+            right: '#dc2626', left: '#f97316',
+            top: '#ffffff', bottom: '#facc15'
+        };
+        const faceNames = ['top', 'bottom', 'front', 'back', 'left', 'right'];
+        let cubeState = {};
+        let cubeHistory = [];
+        let cubePaintColor = '#ffffff';
+        let cubeRotationX = -25;
+        let cubeRotationY = -35;
+        let cubeDrag = null;
+
+        function createSolvedState() {
+            const state = {};
+            faceNames.forEach(f => {
+                state[f] = Array(9).fill(cubeFaceDefaults[f]);
+            });
+            return state;
+        }
+
+        function initCubeStudio() {
+            const saved = localStorage.getItem('cubenji_cube_state_v2');
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.top && parsed.top.length === 9) cubeState = parsed;
+                    else cubeState = createSolvedState();
+                } catch (_) { cubeState = createSolvedState(); }
+            } else {
+                cubeState = createSolvedState();
+            }
+
+            const faces = document.querySelectorAll('.cube-face');
+            faces.forEach(faceEl => {
+                const face = faceEl.dataset.face;
+                faceEl.innerHTML = '';
+                for (let i = 0; i < 9; i++) {
+                    const sticker = document.createElement('button');
+                    sticker.type = 'button';
+                    sticker.className = 'cube-sticker';
+                    sticker.dataset.face = face;
+                    sticker.dataset.index = String(i);
+                    sticker.setAttribute('aria-label', `${face} face sticker ${i + 1}`);
+                    sticker.addEventListener('click', () => paintCubeSticker(face, i));
+                    faceEl.appendChild(sticker);
+                }
+            });
+
+            const picker = document.getElementById('cubeColorPicker');
+            picker.addEventListener('input', () => setCubePaint(picker.value));
+
+            const stage = document.getElementById('cubeStage');
+            stage.addEventListener('pointerdown', startCubeDrag);
+            stage.addEventListener('pointermove', moveCubeDrag);
+            stage.addEventListener('pointerup', endCubeDrag);
+            stage.addEventListener('pointercancel', endCubeDrag);
+            stage.addEventListener('pointerleave', endCubeDrag);
+
+            window.addEventListener('keydown', handleCubeStudioKey);
+
+            renderCubeColors();
+            updateCubeRotation();
+        }
+
+        function handleCubeStudioKey(e) {
+            if (currentTab !== 'cube') return;
+            const tag = document.activeElement ? document.activeElement.tagName : '';
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+            const validKeys = ['u','d','l','r','f','b','m','e','s','x','y','z'];
+            const lower = e.key.toLowerCase();
+            if (!validKeys.includes(lower)) return;
+
+            e.preventDefault();
+            let base = lower;
+            if (['u','d','l','r','f','b','m','e','s'].includes(lower)) {
+                base = lower.toUpperCase();
+            }
+            const move = e.shiftKey ? base + "'" : base;
+            applyMove(move);
+        }
+
+        function rotateFaceCW(arr) {
+            return [
+                arr[6], arr[3], arr[0],
+                arr[7], arr[4], arr[1],
+                arr[8], arr[5], arr[2]
+            ];
+        }
+
+        function cycleStrips(s, strips) {
+            const temp = strips[3][1].map(i => s[strips[3][0]][i]);
+            for (let k = 3; k > 0; k--) {
+                const [dstFace, dstIdx] = strips[k];
+                const [srcFace, srcIdx] = strips[k - 1];
+                for (let j = 0; j < 3; j++) {
+                    s[dstFace][dstIdx[j]] = s[srcFace][srcIdx[j]];
+                }
+            }
+            const [firstFace, firstIdx] = strips[0];
+            for (let j = 0; j < 3; j++) {
+                s[firstFace][firstIdx[j]] = temp[j];
+            }
+        }
+
+        function doSingleMove(base) {
+            const s = cubeState;
+            switch (base) {
+                case 'U':
+                    s.top = rotateFaceCW(s.top);
+                    cycleStrips(s, [
+                        ['front', [0, 1, 2]],
+                        ['left',  [0, 1, 2]],
+                        ['back',  [0, 1, 2]],
+                        ['right', [0, 1, 2]]
+                    ]);
+                    break;
+                case 'D':
+                    s.bottom = rotateFaceCW(s.bottom);
+                    cycleStrips(s, [
+                        ['front', [6, 7, 8]],
+                        ['right', [6, 7, 8]],
+                        ['back',  [6, 7, 8]],
+                        ['left',  [6, 7, 8]]
+                    ]);
+                    break;
+                case 'F':
+                    s.front = rotateFaceCW(s.front);
+                    cycleStrips(s, [
+                        ['top',    [6, 7, 8]],
+                        ['right',  [0, 3, 6]],
+                        ['bottom', [2, 1, 0]],
+                        ['left',   [8, 5, 2]]
+                    ]);
+                    break;
+                case 'B':
+                    s.back = rotateFaceCW(s.back);
+                    cycleStrips(s, [
+                        ['top',    [2, 1, 0]],
+                        ['left',   [0, 3, 6]],
+                        ['bottom', [6, 7, 8]],
+                        ['right',  [8, 5, 2]]
+                    ]);
+                    break;
+                case 'R':
+                    s.right = rotateFaceCW(s.right);
+                    cycleStrips(s, [
+                        ['front',  [2, 5, 8]],
+                        ['top',    [2, 5, 8]],
+                        ['back',   [6, 3, 0]],
+                        ['bottom', [2, 5, 8]]
+                    ]);
+                    break;
+                case 'L':
+                    s.left = rotateFaceCW(s.left);
+                    cycleStrips(s, [
+                        ['front',  [0, 3, 6]],
+                        ['bottom', [0, 3, 6]],
+                        ['back',   [8, 5, 2]],
+                        ['top',    [0, 3, 6]]
+                    ]);
+                    break;
+                case 'M':
+                    cycleStrips(s, [
+                        ['front',  [1, 4, 7]],
+                        ['bottom', [1, 4, 7]],
+                        ['back',   [7, 4, 1]],
+                        ['top',    [1, 4, 7]]
+                    ]);
+                    break;
+                case 'E':
+                    cycleStrips(s, [
+                        ['front', [3, 4, 5]],
+                        ['right', [3, 4, 5]],
+                        ['back',  [3, 4, 5]],
+                        ['left',  [3, 4, 5]]
+                    ]);
+                    break;
+                case 'S':
+                    cycleStrips(s, [
+                        ['top',    [3, 4, 5]],
+                        ['right',  [1, 4, 7]],
+                        ['bottom', [5, 4, 3]],
+                        ['left',   [7, 4, 1]]
+                    ]);
+                    break;
+            }
+        }
+
+        const moveDecomposition = {
+            'U': ['U'], 'D': ['D'], 'L': ['L'], 'R': ['R'], 'F': ['F'], 'B': ['B'],
+            'M': ['M'], 'E': ['E'], 'S': ['S'],
+            'u': ['U', "E'"], 'd': ['D', 'E'],
+            'r': ['R', "M'"], 'l': ['L', 'M'],
+            'f': ['F', 'S'],  'b': ['B', "S'"],
+            'Uw': ['U', "E'"], 'Dw': ['D', 'E'],
+            'Rw': ['R', "M'"], 'Lw': ['L', 'M'],
+            'Fw': ['F', 'S'],  'Bw': ['B', "S'"],
+            'x': ['R', "M'", "L'"],
+            'y': ['U', "E'", "D'"],
+            'z': ['F', 'S', "B'"]
+        };
+
+        function execMoveToken(token) {
+            const match = token.match(/^([UDLRFBMESxyzudlrfbw]+)(['2]?)$/);
+            if (!match) return false;
+            const [, rawBase, mod] = match;
+            const seq = moveDecomposition[rawBase];
+            if (!seq) return false;
+
+            const times = mod === '2' ? 2 : mod === "'" ? 3 : 1;
+            for (let t = 0; t < times; t++) {
+                seq.forEach(step => {
+                    const isPrime = step.endsWith("'");
+                    const atom = step[0];
+                    const count = isPrime ? 3 : 1;
+                    for (let c = 0; c < count; c++) doSingleMove(atom);
+                });
+            }
+            return true;
+        }
+
+        function applyMove(token, record = true) {
+            if (!execMoveToken(token)) return;
+            if (record) cubeHistory.push(token);
+            renderCubeColors();
+        }
+
+        function invertMove(token) {
+            if (token.endsWith('2')) return token;
+            if (token.endsWith("'")) return token.slice(0, -1);
+            return token + "'";
+        }
+
+        function applyAlgorithm(algStr, inverse = false) {
+            const tokens = algStr.trim().split(/\s+/).filter(Boolean);
+            const list = inverse ? [...tokens].reverse().map(invertMove) : tokens;
+            let count = 0;
+            list.forEach(tok => {
+                if (execMoveToken(tok)) {
+                    cubeHistory.push(tok);
+                    count++;
+                }
+            });
+            renderCubeColors();
+            return count;
+        }
+
+        function runCubeAlgInput(inverse = false) {
+            const val = document.getElementById('cubeAlgInput').value;
+            if (!val.trim()) {
+                showToast('Paste an algorithm first');
+                return;
+            }
+            const ran = applyAlgorithm(val, inverse);
+            if (ran > 0) showToast(`Executed ${ran} moves${inverse ? ' (inverse)' : ''}`);
+            else showToast('No valid moves found');
+        }
+
+        function scrambleVirtualCube() {
+            const scr = buildStandardScramble(['U', 'D', 'L', 'R', 'F', 'B'], ['', "'", '2'], 20);
+            cubeState = createSolvedState();
+            cubeHistory = [];
+            applyAlgorithm(scr, false);
+            document.getElementById('cubeAlgInput').value = scr;
+            showToast('Cube scrambled!');
+        }
+
+        function undoCubeMove() {
+            if (cubeHistory.length === 0) return;
+            const last = cubeHistory.pop();
+            execMoveToken(invertMove(last));
+            renderCubeColors();
+        }
+
+        function isCubeSolved() {
+            return faceNames.every(f => {
+                const first = cubeState[f][0];
+                return cubeState[f].every(c => c === first);
+            });
+        }
+
+        function renderCubeColors() {
+            document.querySelectorAll('.cube-sticker').forEach(sticker => {
+                const face = sticker.dataset.face;
+                const index = Number(sticker.dataset.index);
+                sticker.style.backgroundColor = cubeState[face][index];
+            });
+            localStorage.setItem('cubenji_cube_state_v2', JSON.stringify(cubeState));
+
+            const badge = document.getElementById('cubeSolvedBadge');
+            if (badge) {
+                const solved = isCubeSolved();
+                badge.textContent = solved ? 'Solved' : 'Scrambled';
+                badge.className = solved
+                    ? 'text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-3 py-1'
+                    : 'text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 rounded-full px-3 py-1';
+            }
+
+            const histEl = document.getElementById('cubeMoveHistory');
+            const countEl = document.getElementById('cubeMoveCount');
+            if (histEl) histEl.textContent = cubeHistory.length ? cubeHistory.join(' ') : 'None yet';
+            if (countEl) countEl.textContent = `${cubeHistory.length} move${cubeHistory.length === 1 ? '' : 's'}`;
+        }
+
+        function setCubePaint(color) {
+            cubePaintColor = color;
+            document.getElementById('cubeColorPicker').value = color;
+            document.getElementById('cubeColorHex').textContent = color.toUpperCase();
+            document.querySelectorAll('.cube-swatch').forEach(swatch => {
+                swatch.classList.toggle('active', swatch.dataset.color.toLowerCase() === color.toLowerCase());
+            });
+            document.getElementById('cubePaintStatus').textContent = `Selected color: ${color.toUpperCase()}. Click a sticker on the cube to paint it.`;
+        }
+
+        function paintCubeSticker(face, index) {
+            const mode = document.getElementById('cubePaintMode').value;
+            if (mode === 'face') {
+                cubeState[face] = Array(9).fill(cubePaintColor);
+            } else {
+                cubeState[face][index] = cubePaintColor;
+            }
+            renderCubeColors();
+        }
+
+        function resetCubeColors() {
+            cubeState = createSolvedState();
+            cubeHistory = [];
+            renderCubeColors();
+            showToast('Cube reset to solved');
+        }
+
+        function updateCubeRotation() {
+            document.getElementById('cube3d').style.transform =
+                `rotateX(${cubeRotationX}deg) rotateY(${cubeRotationY}deg)`;
+        }
+
+        function rotateCubeView(deltaY, deltaX) {
+            cubeRotationY += deltaY;
+            cubeRotationX = Math.max(-85, Math.min(85, cubeRotationX + deltaX));
+            updateCubeRotation();
+        }
+
+        function resetCubeView() {
+            cubeRotationX = -25;
+            cubeRotationY = -35;
+            updateCubeRotation();
+        }
+
+        function startCubeDrag(event) {
+            if (event.target.closest('.cube-sticker')) return;
+            cubeDrag = { x: event.clientX, y: event.clientY };
+            document.getElementById('cubeStage').setPointerCapture(event.pointerId);
+        }
+
+        function moveCubeDrag(event) {
+            if (!cubeDrag) return;
+            const dx = event.clientX - cubeDrag.x;
+            const dy = event.clientY - cubeDrag.y;
+            cubeDrag.x = event.clientX;
+            cubeDrag.y = event.clientY;
+            cubeRotationY += dx * 0.7;
+            cubeRotationX = Math.max(-85, Math.min(85, cubeRotationX - dy * 0.7));
+            updateCubeRotation();
+        }
+
+        function endCubeDrag() {
+            cubeDrag = null;
+        }
+
         // --- APPLICATION INITIALIZATION ---
         window.onload = function() {
             initSessions();
@@ -1687,9 +2240,9 @@
             updateQuickActionBar();
             renderPllGrid();
             renderOllGrid();
+            initCubeStudio();
             lucide.createIcons();
         };
     </script>
 </body>
 </html>
-
